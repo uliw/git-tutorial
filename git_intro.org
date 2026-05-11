@@ -1,0 +1,772 @@
+#+STARTUP: showall latexpreview shrink inlineimages
+#+OPTIONS: todo:nil tasks:nil tags:nil toc:nil
+#+EXCLUDE_TAGS: noexport answer
+#+Title: A git tutorial
+#+author: None
+#+LATEX_CLASS: koma-article
+#+latex_class_options: [11pt,letter]
+#+latex_header: \usepackage{uli-german-paragraphs}
+#+latex_header: \newlength\bibitemsep
+#+latex_header: \newunicodechar{^^^^202f}{\,}
+#+latex_header: \setmonofont{Roboto Mono}
+#+latex_header: \hypersetup{colorlinks=true,linkcolor=Navy,filecolor=Navy,urlcolor=Navy,citecolor=Navy,anchorcolor=Navy}
+
+\maketitle
+
+\tableofcontents
+\pagebreak
+
+* What is git
+This short tutorial is aimed at readers who are curious about version control but have little or no programming background. We will explain the ideas behind /Git/ using plain language and simple, real-world analogies. The tutorial is divided into three main sections:
+
+  1. *What is Git?* – the concepts and why they matter.
+  2. *Getting Started* – setting up a repository and making your first changes.
+  3. *Everyday Workflow* – common commands and best practices.
+
+  Feel free to read straight through, or jump to the section that interests you most.
+** What is Git? 
+Imagine you are writing a book with a notebook. Every time you finish a paragraph, you make a copy of the page and store it in a folder. Later, you can look back at any previous version, compare changes, or even restore an older version if you don’t like the latest edits.
+
+  Git works exactly like that notebook, but for digital files. It is a /version control system/ a tool that records the history of changes to your files. Each saved state is called a /commit/, and the collection of commits forms a /repository/ (or /repo/ for short). The repository lives on your computer, and optionally on a remote server (like GitHub or GitLab) so you can share your work with others.
+
+  Why does this matter for non-technical users?
+- *Safety net* – Accidentally delete something? You can go back to an earlier version.
+- *Collaboration* – Multiple people can work on the same document without overwriting each other’s changes.
+- *Organization* You can label important milestones (draft 1, final version, etc.) and see exactly what changed and when.
+
+In short, Git gives you a reliable, organized way to track the evolution of any set of files, whether they are code, or text documents (this does not work for binary files like word documents, or images). The rest of this tutorial will show you, step by step, how to create a repository, make commits, and use Git’s powerful features—without ever needing to write a single line of code. Note that git is a local program, and does not require any internet access, whereas GitHub is a commercial service, that requires an account. To learn the git concepts, there is no need to have a GitHub account. So the first part walks you through the using git locally, and the second part deals with using git together with GitHub. This tutorial uses the cmd line as the smallest common denominator between various operating systems, however you can also use graphical tools. Simply google, e.g., "Commit changes to git with VScode" etc. The concepts are the same.
+
+* Getting started
+Once you have git installed, creating a project locally is straightforward:
+This approach is probably more natural, but can be tricky with GitHub authentication.
+  
+1. *Create a folder* on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
+2. *Open the folder* in your file manager and add at least one file. A simple text file called text.txt works well. Write a short introduction, e.g.:
+   #+BEGIN_EXAMPLE
+This is my first Git project. I am learning how to track changes and
+share my work on GitHub.
+#+END_EXAMPLE
+
+3. *Initialize a Git repository* in that folder. Open a terminal, =cd= into the folder and type:
+  #+BEGIN_SRC sh
+  git init
+  #+END_SRC
+This creates a hidden /.git/ directory that will store all version-control information.
+
+4. [@4] *Tell Git which files to track.* In the same terminal run:
+   #+BEGIN_SRC sh
+git add .
+#+END_SRC
+The dot means “add everything in this folder”. So now, Git now knows about all the files in that folder.
+
+5. [@5] *Make the first commit.* A commit records a snapshot of the current state. Write a short, meaningful message such as “Initial commit”.
+      #+BEGIN_SRC sh
+git commit -m "Initial commit"
+      #+END_SRC
+An that is it! The next sections show you how to retrieve previous commits, how to create branches etc. Since more often than not, git is used alongside GitHub, these sections assume that you have a GitHub account. Since working with GitHub can be tricky, the next chapter explains how to link local and remote repositories. If you use git only locally, just ignore the section on setting up GitHub. In the sections afterward, simply ignore the commands that push and pull changes to GitHub, and the guide will work for your local repository as well.
+
+** Connecting to GitHub – Getting Past the “Permission Denied” Hurdle
+  GitHub no longer accepts a plain username / password pair for HTTPS pushes. You have three practical ways to authenticate without typing a long-lived personal-access-token (PAT) every time:
+
+  1. **SSH keys** – a cryptographic key pair stored on your computer and registered with GitHub.
+  2. **Git Credential Helper** – stores a short-lived PAT securely so you type it only once.
+  3. **GitHub Desktop / GitHub CLI** – graphical or command-line tools that manage the token for you behind the scenes.
+
+This is probably the most difficult part of using GitHub. As such, it is best, to create a project first on GitHub, and then pull into your local filesystem. Creating it locally first works too, but is more cumbersome with respect to authentication. Tools like VScode can be helpful here.
+
+*** 1. Using SSH Keys (no token needed)
+#+BEGIN_SRC sh
+# a) Open a terminal and generate a new SSH key.
+#    The command asks for a file name; accept the default
+#    ( ~/.ssh/id_ed25519 ) and press Enter.
+ssh-keygen -t ed25519 -C "your-email@example.com"
+
+# b) Start the ssh-agent and add the new key.
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# c) Copy the public key to the clipboard.
+#    On macOS:   pbcopy < ~/.ssh/id_ed25519.pub
+#    On Linux:   xclip -selection clipboard < ~/.ssh/id_ed25519.pub
+#    On Windows (Git Bash):  clip < ~/.ssh/id_ed25519.pub
+
+# d) Go to https://github.com -> Settings -> SSH and GPG keys -> New SSH key.
+#    Paste the clipboard contents, give it a title, and click “Add SSH key”.
+
+# e) Test the connection (you should see a friendly greeting).
+ssh -T git@github.com
+#    Expected output: “Hi <username>! You've successfully authenticated…”.
+
+# f) When you clone or push, use the SSH URL, e.g.:
+git remote set-url origin git@github.com:your-user/my-first-project.git
+#    Now `git push` works without a token.
+#+END_SRC
+
+**Why this works:** GitHub trusts the public key you uploaded; the private key on your computer proves your identity each time you talk to GitHub.
+
+*** 2. Using a Credential Helper (stores a short-lived token)
+#+BEGIN_SRC sh
+# a) Generate a **single-use** token on GitHub (Settings -> Developer settings ->
+#    Personal access tokens -> Tokens (classic) -> Generate new token -> 
+#    select “repo” scope only, set expiration to 30 days).
+
+# b) Install the helper (most systems already have it).  For macOS:
+git config --global credential.helper osxkeychain
+
+#    For Linux (credential-store):
+git config --global credential.helper store
+
+# c) The next time you run `git push` over HTTPS, paste the token when
+#    prompted for a password.  The helper saves it securely, so future
+#    pushes won’t ask again until the token expires.
+
+# d) When the token expires, repeat step a to create a new one; the helper
+#    will replace the old entry automatically.
+#+END_SRC
+
+*** 3. Using GitHub Desktop (graphical, no manual tokens)
+- Download and install GitHub Desktop from https://desktop.github.com/.
+- Sign in with your GitHub credentials – the app handles the OAuth token creation behind the scenes.
+- Clone the repository (File -> Clone repository) or add the local folder
+- Use the “Publish repository” button to push the initial commit.
+- Subsequent pushes are a single click; no token management required.
+
+*** Quick Decision Guide
+| Preference                                          | Recommended Method                    |
+|-----------------------------------------------------+---------------------------------------|
+| Keep everything in the terminal                     | SSH keys                              |
+| Prefer HTTPS URLs (firewall-friendly)               | Credential helper                     |
+| Want a point-and-click experience                   | GitHub Desktop                        |
+| Working on a shared workstation (no permanent keys) | Credential helper (short-lived token) |
+
+*** TL;DR for this tutorial  
+If you want the simplest “set-and-forget” experience without dealing with tokens, create an **SSH key** (Method 1) and use the SSH remote URL `git@github.com:your-user/my-first-project.git`. After the one-time key registration, all `git push` and `git pull` commands work silently.
+
+** Creating a project on GitHub first
+ Assuming you managed to the authentication hurdle, the following should work without a hitch. 
+   1. Open a web browser and go to https://github.com.
+   2. If you do not already have an account, click “Sign up” and follow the registration steps. After signing in, you will land on your GitHub dashboard.
+   3. Click the green “New” button (or “+” -> “New repository”) to start a new repository.
+   4. Choose a name for your project – keep it short and descriptive, e.g. /my-first-project/.
+   5. (Optional) Add a short description so others know what the repository is about.
+   6. Decide whether the repository should be *Public* (anyone can see it) or *Private* (only you and collaborators can see it). For learning purposes a public repo works fine.
+   7. *Do NOT* check “Initialize this repository with a README” – we will add the first files from our local computer in the next subsection.
+   8. Click “Create repository”.  GitHub now shows you a page titled “…/my-first-project”.  
+
+On your computer, go into an empty directory, and type
+#+BEGIN_SRC sh
+git remote add origin https://github.com/your-user-name/my-first-project.git
+#+END_SRC
+This will create the new folder ~my-first-project~ and download any files you might have created on GitHub.
+
+** Creating a project locally and pushing it to GitHub
+This approach is probably more natural, but can be tricky with GitHub authentication.
+  
+   1. *Create a folder* on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
+
+   2. *Open the folder* in your file manager and add at least one file. A simple text file called /text.txt/ works well. Write a short introduction, e.g.:
+
+         "This is my first Git project. I am learning how to track changes and share my work on GitHub."
+
+   3. Open a text editor and open the folder you just made. Inside the folder create a new file called text.txt with some text.
+
+   4. *Initialize a Git repository* in that folder. Open a terminal, =cd= into the
+      folder and type:
+    #+BEGIN_SRC sh
+git init
+#+END_SRC
+       This creates a hidden /.git/ directory that will store all version-control information.
+
+   5. [@5] *Tell Git which files to track.*  In the same terminal run:
+    #+BEGIN_SRC sh
+git add .
+#+END_SRC
+      The dot means “add everything in this folder”. Git now knows about all the files in this folder.
+
+   6. [@6] *Make the first commit.*  A commit records a snapshot of the current
+      state.  Write a short, meaningful message such as “Initial commit”.
+           #+BEGIN_SRC sh
+git commit -m "Initial commit"
+      #+END_SRC
+
+   7. [@7] *Connect the local repository to the GitHub repository* you created earlier.  Copy the URL shown on GitHub (it ends with /.git/).  Then run:
+    #+BEGIN_SRC sh
+git remote add origin https://github.com/your-user/my-first-project.git
+#+END_SRC
+     This tells Git where the “remote” (online) copy lives. 
+
+   8. [@8]. *Push your local commit to GitHub.*  The first push also creates the
+     default branch (usually called /main/).  Run:
+        #+BEGIN_SRC sh
+    git push -u origin main
+     #+END_SRC
+     You may be prompted for your GitHub username and password (use your personal access token). After a moment you will see a success message.
+
+   9. [@9] *Verify the upload.* Return to the GitHub page for your repository and refresh it. You should now see the README and notes files listed, together with the commit message “Initial commit”.
+
+ *Result:* Your local project is now version-controlled with Git, and a copy of it lives on GitHub. From this point onward you can continue to edit files, commit changes, and push updates, while also being able to retrieve earlier versions if needed.
+
+* Everyday workflow
+While git is powerful, one typically uses only a few commands on a day by day basis. 
+** Ignoring Files
+Not every file you create belongs in the history of your project. Some files are temporary, generated automatically, or contain private information. Adding them to Git would clutter the commit log, waste storage, and—worst of all—might accidentally publish secrets.
+
+Git solves this with a plain-text file named **.gitignore** placed in the root of the repository (or in any subdirectory for scoped rules). Each line in that file tells Git “don’t track anything that matches this pattern”.
+
+*** Why ignore files?
+  - **Build artefacts** (e.g., *.class, *.exe, *.o) are recreated each time you compile; they add noise and can cause merge conflicts.
+  - **Editor/IDE caches** (e.g., *.swp, *.sublime-project) are personal to your workstation.
+  - **Sensitive data** (e.g., config.yml with passwords) should never be committed to a public repo.
+  - **Large binary blobs** (e.g., *.zip, *.mp4) inflate repository size and slow down cloning.
+
+*** Creating and editing a .gitignore file
+Use any text editor to create a file named ~.gitignore~ in the root folder of your project 
+#+BEGIN_SRC sh
+# Add patterns—one per line—to specify what Git should ignore.
+# Example content:
+# Ignore compiled Python files
+,*.pyc
+
+# Ignore all files inside a temporary folder
+temp/
+
+# Ignore any log files anywhere in the repo
+,*.log
+
+# Ignore a specific private config file
+secret-config.yml
+#+END_SRC
+
+*** How patterns work
+| Pattern                | Meaning                                                       |
+|------------------------|---------------------------------------------------------------|
+| `*.ext`                | Ignore any file ending with **.ext** (e.g., `*.log`).         |
+| `folder/`              | Ignore the entire directory *folder* and everything inside. |
+| `folder/*.txt`         | Ignore only *.txt files directly under *folder*.             |
+| `!important.txt`       | *Negate* a previous rule—track `important.txt` even if a wildcard would ignore it. |
+| `/file-at-root`        | Match only at the repository root (useful for files like `/.env`). |
+
+*** Ignoring an entire sub-directory
+  Suppose you have a directory `build/` that contains all compiled output.
+  Add a single line:
+
+  #+begin_example
+build/
+  #+end_example
+
+  Git will now ignore `build/` and any future files created inside it.
+
+*** Updating the repository after changing .gitignore
+  Changing `.gitignore` does **not** automatically remove files that are already tracked. After editing your ~gitignore~ file follow these steps to apply the new rules:
+#+BEGIN_SRC sh
+# 1. Stage the updated .gitignore file
+git add .gitignore
+
+# 2. Remove from the index (staging area) any files that should now be ignored.
+#    The `--cached` flag tells Git to stop tracking them without deleting them
+#    from your working directory.
+git rm -r --cached build/
+git rm -r --cached *.log
+#    (repeat for each pattern you added)
+
+# 3. Commit the changes – this records the removal and the new .gitignore.
+git commit -m "Add .gitignore and stop tracking generated files"
+
+# 4. Push to GitHub (or any remote) so the clean history is shared.
+git push
+#+END_SRC
+After this, the ignored files remain on your local disk but are no longer part of future commits. Anyone who clones the repository will receive only the tracked files.
+
+*** Quick checklist for a clean .gitignore
+  1. Add generic patterns first (e.g., ~*.log~, ~*.tmp~).
+  2. Add project-specific directories (e.g., ~node_modules/~, ~dist~/~).
+  3. Commit the file and prune the index with ~git rm -r --cached~
+  4. Verify with ~git status~  - ignored files should no longer appear.
+
+Now you have a tidy repository that tracks only the files that truly matter, while all the clutter stays safely out of Git’s history.
+
+** Checking in changed code 
+  Once you have a Git repository set up (and an appropriate `.gitignore`), the normal workflow consists of three steps:
+
+  1. **Stage** the files you want to record.  
+  2. **Commit** – create a snapshot with a meaningful message.  This will update your local repository
+  3. **Push** – send the new commit to the remote repository on GitHub.
+
+*** 1. Make the changes you want
+   Edit any file in your project – for instance add a new paragraph to `text.txt`. Save the file.
+
+*** 2. See what has changed
+#+BEGIN_SRC sh
+# Open a terminal and run:
+git status
+
+# Sample output (your file names will differ):
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+(use "git add <file>..." to update what will be committed)
+(use "git restore <file>..." to discard changes in working directory)
+
+modified:   text.txt
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+
+diagram.png
+#+END_SRC
+
+   - *Modified* files are already tracked; you only need to stage them.
+   - *Untracked* files are new to the repo; you must add them before committing.
+
+*** 3. Stage the changes you want to include
+   You can stage files one by one, or everything at once.
+   - **Stage a single file**
+      #+BEGIN_SRC sh
+git add text.txt
+#+END_SRC
+   - **Stage all modified and new files**
+      #+BEGIN_SRC sh
+ git add .
+#+END_SRC
+
+*** 4. Write a clear commit message
+   A good commit message explains *what* changed *why* it changed. Keep it short (50 characters or fewer for the summary line) and, if needed, add a longer description on the next lines.
+#+BEGIN_SRC sh
+# Commit with an inline message
+git commit -m "Add diagram of the data flow and update notes"
+
+# Or, open the editor for a multi-line message
+git commit
+# (your default editor opens; write something like:)
+#
+#   Add data-flow diagram
+#
+#   The new PNG illustrates how input data moves through the processing
+#   stages.  Updated text.txt to reference the image.
+#   (save and close the editor)
+#+END_SRC
+
+*** 5. Verify the commit
+#+BEGIN_SRC sh
+git log --oneline -1
+# Example output:
+a3f5c2d (HEAD -> main) Add diagram of the data flow and update notes
+#+END_SRC
+The hash (`a3f5c2d`) uniquely identifies the commit.
+
+*** 6. Push the commit to GitHub
+#+BEGIN_SRC sh
+git push origin main
+#+END_SRC
+   - If this is your first push of the branch, you can add `-u` to set the upstream tracking automatically: `git push -u origin main`.
+   - After the push, the GitHub web page will show the new commit and the updated files.
+
+*** 7. Quick checklist after a check-in
+   -  Run `git status` – it should report “nothing to commit, working tree clean”.
+   -  Verify on GitHub that the changes appear as expected.
+   - Write a short note in your personal Org journal (optional) linking to
+     the commit hash for future reference.
+
+*** One-liner summary for the whole flow
+#+BEGIN_SRC sh
+# make changes -> stage -> commit -> push
+git add . && git commit -m "Brief message" && git push
+#+END_SRC
+
+This single command works when you are confident that *all* changes in the working directory should be committed. For a more controlled approach, split the steps as described above.
+
+Now you know how to “check in” your work so that it is safely recorded in the Git history and shared with collaborators on GitHub.
+
+** Reverting to the previous version
+ Sometimes you edit a file, realize the changes were a mistake, or simply want
+  to start over.  As long as you **haven’t committed** those edits, Git can throw
+  them away and restore the file exactly as it was in the most recent commit.
+
+  The following steps work for a single file or for *all* changes in the
+  working tree.
+
+*** 1. Check what is currently modified
+#+BEGIN_SRC sh
+git status
+#+END_SRC
+You will see something like:
+#+BEGIN_EXAMPLE
+Changes not staged for commit:
+   modified:   text.txt
+Untracked files:
+  new-file.txt
+#+END_EXAMPLE
+ 
+   - *Modified* files are tracked and have new content.
+   - *Untracked* files are new; Git does not know about them yet.
+
+** 2. Discard changes in a **tracked** file
+   If you want to revert `text.txt` to the version that is stored in the
+   latest commit:
+#+BEGIN_SRC sh
+# The `--` separates options from the file name (helps when a file name
+# starts with a dash).
+git restore --staged text.txt   # only needed if the file was staged
+git restore text.txt
+#+END_SRC
+
+After running the command, `git status` will no longer list `text.txt`
+under “Changes not staged”.
+
+ **Why `git restore`?**  
+`git restore` is the modern, easy-to-remember command for undoing edits.
+Older tutorials use `git checkout -- <file>`, which still works but is
+considered deprecated for this purpose.
+
+*** 3. Discard **all** local modifications (tracked files only)
+#+BEGIN_SRC sh
+git restore --source=HEAD --staged --worktree .
+#+END_SRC
+
+   - `--source=HEAD` tells Git to copy the content from the current commit.
+   - `--staged` removes any staged snapshots.
+   - `--worktree` updates the working-directory files.
+   - The final `.` means “apply to every path”.
+
+*** 4. Remove **untracked** (new) files
+   Untracked files are not part of any commit, so “reverting” them means simply
+   deleting them.  Git can clean them up safely:
+#+BEGIN_SRC sh
+# Show what would be removed first (dry-run)
+git clean -n
+
+# If the list looks correct, actually delete them:
+git clean -f
+# For directories as well (e.g., a stray `temp/` folder):
+git clean -fd
+#+END_SRC
+
+*** 5. Quick “undo everything” one-liner
+   If you are certain you want to throw away **all** changes—both modified
+   tracked files and untracked files/directories—run:
+#+BEGIN_SRC sh
+git reset --hard HEAD   # discard all staged/unstaged modifications
+git clean -fd           # delete all untracked files and folders
+#+END_SRC
+
+*Warning:* This permanently discards any work that has not been committed.
+   Use the dry-run (`git clean -n`) first if you are unsure.
+
+*** 6. Verify the clean state
+#+BEGIN_SRC sh
+git status
+# Expected output:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+#+END_SRC
+
+Now you can safely back out of unwanted edits and return to the last saved
+version that lives in your Git history.  Remember: **only committed work is
+permanent**; everything else can be tossed away with the commands above.
+
+* Advanced usage
+git provides a rich feature set to address more complicated scenarios. Here a quick overview of the more common ones.
+** Reverting to random version
+ At any time you can go back to an earlier snapshot of your project – for example, to see how a document looked a week ago, or to undo a series of bad changes. Git identifies each snapshot with a **commit hash** (a short hexadecimal string). Below are three common ways to “revert” to such a version, together with when to use each method.
+
+*** 1. Look at the history to find the commit you want
+#+BEGIN_SRC sh
+# Show a compact list of recent commits (one line per commit)
+git log --oneline --decorate --graph --all
+# Example output:
+a3f5c2d (HEAD -> main, origin/main) Add diagram of the data flow
+9b2e1f7 Update notes on section 2
+4d8c9ab Initial commit
+# The left-most string (e.g., `9b2e1f7`) is the commit hash.
+# You can copy the first 7 characters; they are enough for Git to locate it.
+#+END_SRC
+
+*** 2. Checkout the old commit *temporarily* (read-only view)
+   Use this if you just want to inspect the old state without altering the
+   current branch.
+#+BEGIN_SRC sh
+git checkout 9b2e1f7
+ # You are now in a "detached HEAD" state: the files on disk reflect the
+# chosen commit, but no branch pointer moves.
+# To go back to the latest version on `main`:
+git checkout main
+#+END_SRC
+
+*** 3. Reset the current branch to the old commit (destructive)
+   This *rewrites* history: the branch pointer moves back to the selected commit, discarding any commits that came after it (unless you keep their hashes). Use only when you are sure those newer commits are not needed (or you have them saved elsewhere).
+
+   - **Hard reset** – discard all changes in the working tree and index:
+#+BEGIN_SRC sh
+git reset --hard 9b2e1f7
+# After this, `git log --oneline` will show `9b2e1f7` as the latest commit.
+#+END_SRC
+
+   - **Soft reset** – keep the changes as *unstaged* modifications:
+#+BEGIN_SRC sh
+git reset --soft 9b2e1f7
+# The later commits are undone, but their diffs appear as changes ready
+# to be recommitted (you can edit or stage them selectively).
+#+END_SRC
+ **Caution:** If you have already pushed the newer commits to a remote
+ repository, a hard reset will cause a divergence.  In that case you must
+ force-push (`git push -f`) **or** use the safer “revert” approach below.
+
+*** 4. Revert a specific commit (non-destructive, creates a new commit)
+ When the unwanted changes have already been shared with others, you usually
+ *revert* rather than reset. `git revert` creates a new commit that undoes the
+ effects of the chosen commit, preserving history.
+#+BEGIN_SRC sh
+# Revert the bad commit (e.g., 9b2e1f7)
+git revert 9b2e1f7
+# An editor opens for the revert commit message; accept the default
+# or add a brief note, then save and close.
+
+# Push the revert commit to GitHub
+git push origin main
+#+END_SRC
+
+You can also revert a *range* of commits:
+#+BEGIN_SRC sh
+# Revert the three most recent commits (HEAD~3..HEAD)
+git revert --no-commit HEAD~3..HEAD
+# Now all the changes are staged but not yet committed.
+# Review / edit them, then create a single revert commit:
+git commit -m "Revert last three bad changes"
+#+END_SRC
+
+*** 5. Quick cheat-sheet
+
+| Goal                                            | Command (replace `<hash>` with your commit) |
+|-------------------------------------------------|--------------------------------------------|
+| Just look at an old version                     | `git checkout <hash>`                      |
+| Go back permanently (local only)                | `git reset --hard <hash>`                  |
+| Keep changes as unstaged edits                  | `git reset --soft <hash>`                  |
+| Undo a shared commit while preserving history   | `git revert <hash>`                        |
+| Undo a range of commits (no commit until ready) | `git revert --no-commit <old>..<new>`     |
+
+*** 6. Restoring after a detached-HEAD checkout
+ If you used `git checkout <hash>` to explore and then decide you actually
+ want to keep that state as a new branch (see below):
+#+BEGIN_SRC sh
+# While still on the detached HEAD:
+git switch -c recovered-version
+# This creates a new branch named `recovered-version` at that commit.
+# Push it if you wish:
+git push -u origin recovered-version
+#+END_SRC
+Now you have a full toolbox for moving your project back to any earlier snapshot—whether you just want to peek, permanently roll back, or safely undo a change that’s already been shared.
+
+** Working with branches
+  A *branch* is a lightweight, independent line of development. Think of it as a parallel copy of your project where you can try out ideas without disturbing the main work. When the experiment is successful you can bring the changes back into the main line (usually the `main` branch) by *merging*.
+
+*** Why use branches?
+  - **Safety** – experiment, refactor, or fix bugs without risking the stable version.
+  - **Collaboration** – each contributor can work on their own branch and later combine the results.
+  - **Feature isolation** – keep new features separate until they are finished and reviewed.
+  - **Easy rollback** – discard an entire branch if the work turns out to be a dead end.
+
+*** Basic branch workflow
+  1. Create a new branch from the current state.
+  2. Switch to that branch and make commits.
+  3. When ready, merge the branch back into `main`.
+  4. Optionally delete the branch.
+
+*** 1. Create a branch
+#+BEGIN_SRC sh
+# Create a branch named "feature-summary"
+git branch feature-summary
+
+# Or, create *and* switch to it in one step:
+git switch -c feature-summary
+# (Older Git versions use `git checkout -b feature-summary`)
+#+END_SRC
+
+After the command you are on the new branch; `git status` will show `On branch feature-summary`.
+
+*** 2. List existing branches
+#+BEGIN_SRC sh
+git branch          # local branches, * marks the current one
+git branch -a       # includes remote-tracking branches
+# Example output:
+,* feature-summary
+  main
+   remotes/origin/main
+#+END_SRC
+
+*** 3. Delete a branch
+   - **Delete a local branch** (only when it is no longer needed):
+#+BEGIN_SRC sh
+git branch -d feature-summary
+# Use `-D` (capital D) to force deletion even if the branch
+# hasn’t been merged yet.
+#+END_SRC
+
+   - **Delete a remote branch** (e.g., on GitHub):
+#+BEGIN_SRC sh
+git push origin --delete feature-summary
+#+END_SRC
+
+*** 4. Merge a branch into `main`
+   1. First, ensure `main` is up-to-date:
+       #+BEGIN_SRC sh
+git switch main
+git pull origin main      # fetch latest remote changes
+#+END_SRC
+
+   2. [@2] Merge the feature branch:
+       #+BEGIN_SRC sh
+git merge --no-ff feature-summary
+# `--no-ff` forces a merge commit even if a fast-forward is possible,
+# making the history easier to read.
+# If there are no conflicts you will see a new merge commit.
+#+END_SRC
+
+   3. [@3]  Resolve conflicts (if any):
+      - Git will mark the conflicted files with `<<<<<<<`, `=======`,
+        and `>>>>>>>` sections. This typically looks like this
+      #+BEGIN_EXAMPLE
+Text that is unmodified
+<<<<<<< HEAD
+This is your change (on the current branch).
+=======
+This is the incoming change (from the branch you're merging).
+>>>>>>> branch-name
+      #+END_EXAMPLE
+
+      -  Delete the markers and edit the text until it looks exactly how you want the final version to be. You can keep one side, keep both, or write something entirely, then stage and commit the edited file:
+	    #+BEGIN_SRC sh
+      git add <resolved-files>
+      git commit          # completes the merge
+      #+END_SRC
+
+   4. [@4] Push the updated `main` to GitHub:
+        #+BEGIN_SRC sh
+git push origin main
+#+END_SRC
+
+*** 5. Quick cheat-sheet
+   | Action                              | Command(s)                                          |
+   |-------------------------------------|------------------------------------------------------|
+   | Create & switch to new branch       | `git switch -c <name>`                               |
+   | Switch to existing branch           | `git switch <name>`                                  |
+   | List local branches                 | `git branch`                                         |
+   | Delete local branch (merged)        | `git branch -d <name>`                               |
+   | Force-delete local branch           | `git branch -D <name>`                               |
+   | Delete remote branch                | `git push origin --delete <name>`                    |
+   | Merge branch into current branch    | `git merge --no-ff <branch>`                         |
+   | Abort an ongoing merge              | `git merge --abort`                                  |
+   | Rebase current branch onto another | `git rebase <base-branch>` (advanced, optional)      |
+   
+** Collaborative work
+When working in  team, it is best to follow this procedure:
+1) pull the latest version from the shared GitHub account
+2) when you edit the file, do frequent local check ins.
+3) push changes into the shared account once you have reached a working milestone.
+4) Before pulling new versions, make sure that all your local edits are committed locally. If you can't pull because of uncommitted changes, you can temporarily stash them.
+5) If your changes require review by other team members, it is best to create a pull request (see below)
+6) If create entirely new features, it might be best to create a branch
+
+** When and how to use pull requests
+A *pull request* (PR) is GitHub’s way of asking “Can we merge these changes from one branch into another?” It provides a lightweight review process, runs automated checks, and records the discussion around a set of changes. Even for non-technical writers, PRs are useful because they let you:
+
+  - **Ask for feedback** before a change becomes permanent.
+  - **Keep a clear history** of why a change was made.
+  - **Run CI checks** (e.g., spell-checking, linting) automatically.
+  - **Collaborate** with teammates without sharing your local machine.
+
+*** When should you open a PR?**
+  | Situation                                         | Open a PR?                |
+  |---------------------------------------------------+---------------------------|
+  | Adding a new feature or document section          | \checkmark                         |
+  | Fixing a typo or small formatting change          | \checkmark (optional)              |
+  | Refactoring the folder structure or moving files  | \checkmark                         |
+  | Updating the README or other project metadata     | \checkmark                         |
+  | Making experimental changes you may discard later | \checkmark (use a feature branch)  |
+  | Quick local edits that never need review          | commit directly on `main` |
+
+*** Typical PR workflow (step-by-step)**
+  1. **Create a branch** for the work you are about to do.  
+     #+begin_example
+     git switch -c update-readme
+     #+end_example
+  2. **Make your edits** (add files, modify text, etc.) and **commit** them.  
+     #+begin_example
+     git add README.md
+     git commit -m "Improve README with installation instructions"
+     #+end_example
+  3. **Push the branch** to GitHub.  
+     #+begin_example
+     git push -u origin update-readme
+     #+end_example
+  4. **Open a Pull Request**  
+     - Go to the repository page on GitHub.  
+     - GitHub will usually display a banner “Compare & pull request” for the
+       freshly-pushed branch – click it.  
+     - If you don’t see the banner, click the “Pull requests” tab -> “New pull
+       request”, then select `base: main` and `compare: update-readme`.  
+     - Fill in a **title** (short summary) and a **description** (what changed,
+       why, any open questions).  
+     - Click **Create pull request**.
+  5. **Review & discussion** (optional)  
+     - Invite collaborators to comment.  
+     - Address feedback by making additional commits on the same branch; they
+       appear automatically in the open PR.
+  6. **Merge** the PR when it’s approved.  
+     - On the PR page click **Merge pull request** -> **Confirm merge**.  
+     - Choose **“Create a merge commit”** (default) or **“Squash and merge”**
+       if you prefer a single commit.  
+     - After merging, you may delete the feature branch (GitHub offers a button).
+  7. **Sync your local `main`** branch.  
+     #+begin_example
+     git switch main
+     git pull origin main
+     #+end_example
+
+*** Using the GitHub CLI (optional, command-line lovers)**
+  If you prefer staying inside a terminal, the `gh` tool can create PRs without
+  opening a browser.
+
+#+BEGIN_SRC sh
+# Install (once):
+#   brew install gh   # macOS
+#   sudo apt install gh   # Debian/Ubuntu
+# Authenticate:
+gh auth login
+
+# From your feature branch:
+gh pr create --title "Improve README" \
+               --body "Added installation steps and clarified usage." \
+               --base main \
+               --head update-readme
+# The CLI will open an editor for the body if you omit `--body`.
+# To view open PRs:
+gh pr list
+# To merge a PR (once approved):
+gh pr merge <PR-number-or-URL> --merge
+#+END_SRC
+
+*** Best-practice checklist for a clean PR**
+  - Keep the PR **small** (one logical change per PR).  
+  - Write a **descriptive title** and a brief **explanation** of why the change
+    is needed.  
+  - Reference related issues (`Fixes #12` or `Closes #34`).  
+  - Make sure the branch is **up-to-date** with `main` before opening:
+    #+begin_example
+    git fetch origin
+    git rebase origin/main   # or `git merge origin/main`
+    #+end_example
+  - Run any local checks (spell-check, lint) before pushing.  
+  - After merging, **delete** the feature branch to keep the repo tidy.
+
+*** TL;DR**
+  - Create a branch -> edit -> commit -> push -> open PR on GitHub -> review ->
+    merge -> delete branch -> pull `main`.  
+  - PRs give you a safe, reviewable path to integrate changes, even for
+    non-technical documentation work.
+
+Now you have the complete picture: when a pull request makes sense and the exact
+steps to create, review, and merge one using either the GitHub web UI or the
+command-line `gh` tool. Happy collaborating!

@@ -1,0 +1,903 @@
+% Created 2026-05-11 Mon 08:43
+% Intended LaTeX compiler: xelatex
+\documentclass[11pt,letter]{scrartcl}
+
+\usepackage{fontspec}
+\usepackage[default]{fontsetup}
+\usepackage{newunicodechar}
+\usepackage{graphicx}
+\usepackage[svgnames]{xcolor}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{textcomp}
+\usepackage{natbib}
+\usepackage{natmove}
+\usepackage{marvosym}
+\usepackage{wasysym}
+\usepackage{booktabs}
+\usepackage[theorems, skins]{tcolorbox}
+\usepackage[version=4]{mhchem}
+\usepackage{url}
+\usepackage{array}
+\usepackage[cache=false]{minted}
+\usepackage[strings]{underscore}
+\usepackage{hyperref}
+\usepackage{uli-german-paragraphs}
+\newlength\bibitemsep
+\newunicodechar{^^^^202f}{\,}
+\setmonofont{Roboto Mono}
+\hypersetup{colorlinks=true,linkcolor=Navy,filecolor=Navy,urlcolor=Navy,citecolor=Navy,anchorcolor=Navy}
+\author{None}
+\date{\today}
+\title{A git tutorial}
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\pagebreak
+\section{What is git}
+\label{sec:org40c3d89}
+This short tutorial is aimed at readers who are curious about version control but have little or no programming background. We will explain the ideas behind \emph{Git} using plain language and simple, real-world analogies. The tutorial is divided into three main sections:
+
+\begin{enumerate}
+\item \textbf{What is Git?} – the concepts and why they matter.
+\item \textbf{Getting Started} – setting up a repository and making your first changes.
+\item \textbf{Everyday Workflow} – common commands and best practices.
+\end{enumerate}
+
+Feel free to read straight through, or jump to the section that interests you most.
+\subsection{What is Git?}
+\label{sec:org5e80887}
+Imagine you are writing a book with a notebook. Every time you finish a paragraph, you make a copy of the page and store it in a folder. Later, you can look back at any previous version, compare changes, or even restore an older version if you don’t like the latest edits.
+
+Git works exactly like that notebook, but for digital files. It is a \emph{version control system} a tool that records the history of changes to your files. Each saved state is called a \emph{commit}, and the collection of commits forms a \emph{repository} (or \emph{repo} for short). The repository lives on your computer, and optionally on a remote server (like GitHub or GitLab) so you can share your work with others.
+
+Why does this matter for non-technical users?
+\begin{itemize}
+\item \textbf{Safety net} – Accidentally delete something? You can go back to an earlier version.
+\item \textbf{Collaboration} – Multiple people can work on the same document without overwriting each other’s changes.
+\item \textbf{Organization} You can label important milestones (draft 1, final version, etc.) and see exactly what changed and when.
+\end{itemize}
+
+In short, Git gives you a reliable, organized way to track the evolution of any set of files, whether they are code, or text documents (this does not work for binary files like word documents, or images). The rest of this tutorial will show you, step by step, how to create a repository, make commits, and use Git’s powerful features—without ever needing to write a single line of code. Note that git is a local program, and does not require any internet access, whereas GitHub is a commercial service, that requires an account. To learn the git concepts, there is no need to have a GitHub account. So the first part walks you through the using git locally, and the second part deals with using git together with GitHub. This tutorial uses the cmd line as the smallest common denominator between various operating systems, however you can also use graphical tools. Simply google, e.g., "Commit changes to git with VScode" etc. The concepts are the same.
+\section{Getting started}
+\label{sec:org046800b}
+Once you have git installed, creating a project locally is straightforward:
+This approach is probably more natural, but can be tricky with GitHub authentication.
+
+\begin{enumerate}
+\item \textbf{Create a folder} on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
+\item \textbf{Open the folder} in your file manager and add at least one file. A simple text file called text.txt works well. Write a short introduction, e.g.:
+\begin{verbatim}
+This is my first Git project. I am learning how to track changes and
+share my work on GitHub.
+\end{verbatim}
+
+\item \textbf{Initialize a Git repository} in that folder. Open a terminal, \texttt{cd} into the folder and type:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git init
+\end{minted}
+\end{enumerate}
+This creates a hidden \emph{.git} directory that will store all version-control information.
+
+\begin{enumerate}
+\setcounter{enumi}{3}
+\item \textbf{Tell Git which files to track.} In the same terminal run:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git add .
+\end{minted}
+\end{enumerate}
+The dot means “add everything in this folder”. So now, Git now knows about all the files in that folder.
+
+\begin{enumerate}
+\setcounter{enumi}{4}
+\item \textbf{Make the first commit.} A commit records a snapshot of the current state. Write a short, meaningful message such as “Initial commit”.
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git commit -m "Initial commit"
+\end{minted}
+\end{enumerate}
+An that is it! The next sections show you how to retrieve previous commits, how to create branches etc. Since more often than not, git is used alongside GitHub, these sections assume that you have a GitHub account. Since working with GitHub can be tricky, the next chapter explains how to link local and remote repositories. If you use git only locally, just ignore the section on setting up GitHub. In the sections afterward, simply ignore the commands that push and pull changes to GitHub, and the guide will work for your local repository as well.
+\subsection{Connecting to GitHub – Getting Past the “Permission Denied” Hurdle}
+\label{sec:org1d09a71}
+GitHub no longer accepts a plain username / password pair for HTTPS pushes. You have three practical ways to authenticate without typing a long-lived personal-access-token (PAT) every time:
+
+\begin{enumerate}
+\item \textbf{\textbf{SSH keys}} – a cryptographic key pair stored on your computer and registered with GitHub.
+\item \textbf{\textbf{Git Credential Helper}} – stores a short-lived PAT securely so you type it only once.
+\item \textbf{\textbf{GitHub Desktop / GitHub CLI}} – graphical or command-line tools that manage the token for you behind the scenes.
+\end{enumerate}
+\subsubsection{1. Using SSH Keys (no token needed)}
+\label{sec:org60d81b6}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# a) Open a terminal and generate a new SSH key.
+#    The command asks for a file name; accept the default
+#    ( ~/.ssh/id_ed25519 ) and press Enter.
+ssh-keygen -t ed25519 -C "your-email@example.com"
+
+# b) Start the ssh-agent and add the new key.
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# c) Copy the public key to the clipboard.
+#    On macOS:   pbcopy < ~/.ssh/id_ed25519.pub
+#    On Linux:   xclip -selection clipboard < ~/.ssh/id_ed25519.pub
+#    On Windows (Git Bash):  clip < ~/.ssh/id_ed25519.pub
+
+# d) Go to https://github.com -> Settings -> SSH and GPG keys -> New SSH key.
+#    Paste the clipboard contents, give it a title, and click “Add SSH key”.
+
+# e) Test the connection (you should see a friendly greeting).
+ssh -T git@github.com
+#    Expected output: “Hi <username>! You've successfully authenticated…”.
+
+# f) When you clone or push, use the SSH URL, e.g.:
+git remote set-url origin git@github.com:your-user/my-first-project.git
+#    Now `git push` works without a token.
+\end{minted}
+
+\textbf{\textbf{Why this works:}} GitHub trusts the public key you uploaded; the private key on your computer proves your identity each time you talk to GitHub.
+\subsubsection{2. Using a Credential Helper (stores a short-lived token)}
+\label{sec:org68413aa}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# a) Generate a **single-use** token on GitHub (Settings -> Developer settings ->
+#    Personal access tokens -> Tokens (classic) -> Generate new token -> 
+#    select “repo” scope only, set expiration to 30 days).
+
+# b) Install the helper (most systems already have it).  For macOS:
+git config --global credential.helper osxkeychain
+
+#    For Linux (credential-store):
+git config --global credential.helper store
+
+# c) The next time you run `git push` over HTTPS, paste the token when
+#    prompted for a password.  The helper saves it securely, so future
+#    pushes won’t ask again until the token expires.
+
+# d) When the token expires, repeat step a to create a new one; the helper
+#    will replace the old entry automatically.
+\end{minted}
+\subsubsection{3. Using GitHub Desktop (graphical, no manual tokens)}
+\label{sec:org177271f}
+\begin{itemize}
+\item Download and install GitHub Desktop from \url{https://desktop.github.com/}.
+\item Sign in with your GitHub credentials – the app handles the OAuth token creation behind the scenes.
+\item Clone the repository (File -> Clone repository) or add the local folder
+\item Use the “Publish repository” button to push the initial commit.
+\item Subsequent pushes are a single click; no token management required.
+\end{itemize}
+\subsubsection{Quick Decision Guide}
+\label{sec:org3772fde}
+\begin{center}
+\begin{tabular}{ll}
+Preference & Recommended Method\\
+\hline
+Keep everything in the terminal & SSH keys\\
+Prefer HTTPS URLs (firewall-friendly) & Credential helper\\
+Want a point-and-click experience & GitHub Desktop\\
+Working on a shared workstation (no permanent keys) & Credential helper (short-lived token)\\
+\end{tabular}
+
+\end{center}
+\subsubsection{TL;DR for this tutorial}
+\label{sec:org64952c6}
+If you want the simplest “set-and-forget” experience without dealing with tokens, create an \textbf{\textbf{SSH key}} (Method 1) and use the SSH remote URL `git@github.com:your-user/my-first-project.git`. After the one-time key registration, all `git push` and `git pull` commands work silently.
+\subsection{Creating a project on GitHub first}
+\label{sec:orgef3c88a}
+Assuming you managed to the authentication hurdle, the following should work without a hitch. 
+\begin{enumerate}
+\item Open a web browser and go to \url{https://github.com}.
+\item If you do not already have an account, click “Sign up” and follow the registration steps. After signing in, you will land on your GitHub dashboard.
+\item Click the green “New” button (or “+” -> “New repository”) to start a new repository.
+\item Choose a name for your project – keep it short and descriptive, e.g. \emph{my-first-project}.
+\item (Optional) Add a short description so others know what the repository is about.
+\item Decide whether the repository should be \textbf{Public} (anyone can see it) or \textbf{Private} (only you and collaborators can see it). For learning purposes a public repo works fine.
+\item \textbf{Do NOT} check “Initialize this repository with a README” – we will add the first files from our local computer in the next subsection.
+\item Click “Create repository”.  GitHub now shows you a page titled “…/my-first-project”.
+\end{enumerate}
+
+On your computer, go into an empty directory, and type
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git remote add origin https://github.com/your-user-name/my-first-project.git
+\end{minted}
+This will create the new folder \texttt{my-first-project} and download any files you might have created on GitHub.
+\subsection{Creating a project locally and pushing it to GitHub}
+\label{sec:org9e9a6df}
+This approach is probably more natural, but can be tricky with GitHub authentication.
+
+\begin{enumerate}
+\item \textbf{Create a folder} on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
+
+\item \textbf{Open the folder} in your file manager and add at least one file. A simple text file called \emph{text.txt} works well. Write a short introduction, e.g.:
+
+"This is my first Git project. I am learning how to track changes and share my work on GitHub."
+
+\item Open a text editor and open the folder you just made. Inside the folder create a new file called text.txt with some text.
+
+\item \textbf{Initialize a Git repository} in that folder. Open a terminal, \texttt{cd} into the
+folder and type:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git init
+\end{minted}
+This creates a hidden \emph{.git} directory that will store all version-control information.
+
+\setcounter{enumi}{4}
+\item \textbf{Tell Git which files to track.}  In the same terminal run:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git add .
+\end{minted}
+The dot means “add everything in this folder”. Git now knows about all the files in this folder.
+
+\setcounter{enumi}{5}
+\item \textbf{Make the first commit.}  A commit records a snapshot of the current
+state.  Write a short, meaningful message such as “Initial commit”.
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git commit -m "Initial commit"
+\end{minted}
+
+\setcounter{enumi}{6}
+\item \textbf{Connect the local repository to the GitHub repository} you created earlier.  Copy the URL shown on GitHub (it ends with \emph{.git}).  Then run:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git remote add origin https://github.com/your-user/my-first-project.git
+\end{minted}
+This tells Git where the “remote” (online) copy lives.
+
+\setcounter{enumi}{7}
+\item . \textbf{Push your local commit to GitHub.}  The first push also creates the
+default branch (usually called \emph{main}).  Run:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git push -u origin main
+\end{minted}
+You may be prompted for your GitHub username and password (or a personal access token). After a moment you will see a success message.
+
+\setcounter{enumi}{8}
+\item \textbf{Verify the upload.} Return to the GitHub page for your repository and refresh it. You should now see the README and notes files listed, together with the commit message “Initial commit”.
+\end{enumerate}
+
+\textbf{Result:} Your local project is now version-controlled with Git, and a copy of it lives on GitHub. From this point onward you can continue to edit files, commit changes, and push updates, while also being able to retrieve earlier versions if needed.
+\section{Everyday workflow}
+\label{sec:orga04f3f2}
+While git is powerful, one typically uses only a few commands on a day by day basis. 
+\subsection{Ignoring Files}
+\label{sec:orgbb43a6b}
+Not every file you create belongs in the history of your project. Some files are temporary, generated automatically, or contain private information. Adding them to Git would clutter the commit log, waste storage, and—worst of all—might accidentally publish secrets.
+
+Git solves this with a plain-text file named \textbf{\textbf{.gitignore}} placed in the root of the repository (or in any subdirectory for scoped rules). Each line in that file tells Git “don’t track anything that matches this pattern”.
+\subsubsection{Why ignore files?}
+\label{sec:orgcb4f3c3}
+\begin{itemize}
+\item \textbf{\textbf{Build artefacts}} (e.g., *.class, *.exe, *.o) are recreated each time you compile; they add noise and can cause merge conflicts.
+\item \textbf{\textbf{Editor/IDE caches}} (e.g., *.swp, *.sublime-project) are personal to your workstation.
+\item \textbf{\textbf{Sensitive data}} (e.g., config.yml with passwords) should never be committed to a public repo.
+\item \textbf{\textbf{Large binary blobs}} (e.g., *.zip, *.mp4) inflate repository size and slow down cloning.
+\end{itemize}
+\subsubsection{Creating and editing a .gitignore file}
+\label{sec:orgd53c7c6}
+Use any text editor to create a file named \texttt{.gitignore} in the root folder of your project 
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Add patterns—one per line—to specify what Git should ignore.
+# Example content:
+# Ignore compiled Python files
+*.pyc
+
+# Ignore all files inside a temporary folder
+temp/
+
+# Ignore any log files anywhere in the repo
+*.log
+
+# Ignore a specific private config file
+secret-config.yml
+\end{minted}
+\subsubsection{How patterns work}
+\label{sec:orgf1fcf27}
+\begin{center}
+\begin{tabular}{ll}
+Pattern & Meaning\\
+\hline
+`*.ext` & Ignore any file ending with \textbf{\textbf{.ext}} (e.g., `*.log`).\\
+`folder/` & Ignore the entire directory \textbf{folder} and everything inside.\\
+`folder/*.txt` & Ignore only \textbf{.txt files directly under *folder}.\\
+`!important.txt` & \textbf{Negate} a previous rule—track `important.txt` even if a wildcard would ignore it.\\
+`/file-at-root` & Match only at the repository root (useful for files like `/.env`).\\
+\end{tabular}
+
+\end{center}
+\subsubsection{Ignoring an entire sub-directory}
+\label{sec:org573a049}
+Suppose you have a directory `build/` that contains all compiled output.
+Add a single line:
+
+\begin{verbatim}
+build/
+\end{verbatim}
+
+Git will now ignore `build/` and any future files created inside it.
+\subsubsection{Updating the repository after changing .gitignore}
+\label{sec:orgbfd3d82}
+Changing `.gitignore` does \textbf{\textbf{not}} automatically remove files that are already tracked. After editing your \texttt{gitignore} file follow these steps to apply the new rules:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# 1. Stage the updated .gitignore file
+git add .gitignore
+
+# 2. Remove from the index (staging area) any files that should now be ignored.
+#    The `--cached` flag tells Git to stop tracking them without deleting them
+#    from your working directory.
+git rm -r --cached build/
+git rm -r --cached *.log
+#    (repeat for each pattern you added)
+
+# 3. Commit the changes – this records the removal and the new .gitignore.
+git commit -m "Add .gitignore and stop tracking generated files"
+
+# 4. Push to GitHub (or any remote) so the clean history is shared.
+git push
+\end{minted}
+After this, the ignored files remain on your local disk but are no longer part of future commits. Anyone who clones the repository will receive only the tracked files.
+\subsubsection{Quick checklist for a clean .gitignore}
+\label{sec:orgd202590}
+\begin{enumerate}
+\item Add generic patterns first (e.g., \texttt{*.log}, \texttt{*.tmp}).
+\item Add project-specific directories (e.g., \texttt{node\_modules/}, \texttt{dist\textasciitilde{}/}).
+\item Commit the file and prune the index with \texttt{git rm -r -{}-{}cached}
+\item Verify with \texttt{git status}  - ignored files should no longer appear.
+\end{enumerate}
+
+Now you have a tidy repository that tracks only the files that truly matter, while all the clutter stays safely out of Git’s history.
+\subsection{Checking in changed code}
+\label{sec:org9179057}
+Once you have a Git repository set up (and an appropriate `.gitignore`), the normal workflow consists of three steps:
+
+\begin{enumerate}
+\item \textbf{\textbf{Stage}} the files you want to record.
+\item \textbf{\textbf{Commit}} – create a snapshot with a meaningful message.  This will update your local repository
+\item \textbf{\textbf{Push}} – send the new commit to the remote repository on GitHub.
+\end{enumerate}
+\subsubsection{1. Make the changes you want}
+\label{sec:orga259dbd}
+Edit any file in your project – for instance add a new paragraph to `text.txt`. Save the file.
+\subsubsection{2. See what has changed}
+\label{sec:orgd9f28c2}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Open a terminal and run:
+git status
+
+# Sample output (your file names will differ):
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+(use "git add <file>..." to update what will be committed)
+(use "git restore <file>..." to discard changes in working directory)
+
+modified:   text.txt
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+
+diagram.png
+\end{minted}
+
+\begin{itemize}
+\item \textbf{Modified} files are already tracked; you only need to stage them.
+\item \textbf{Untracked} files are new to the repo; you must add them before committing.
+\end{itemize}
+\subsubsection{3. Stage the changes you want to include}
+\label{sec:orgeb0bbfb}
+You can stage files one by one, or everything at once.
+\begin{itemize}
+\item \textbf{\textbf{Stage a single file}}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git add text.txt
+\end{minted}
+\item \textbf{\textbf{Stage all modified and new files}}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git add .
+\end{minted}
+\end{itemize}
+\subsubsection{4. Write a clear commit message}
+\label{sec:orgd45de35}
+A good commit message explains \textbf{what} changed \textbf{why} it changed. Keep it short (50 characters or fewer for the summary line) and, if needed, add a longer description on the next lines.
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Commit with an inline message
+git commit -m "Add diagram of the data flow and update notes"
+
+# Or, open the editor for a multi-line message
+git commit
+# (your default editor opens; write something like:)
+#
+#   Add data-flow diagram
+#
+#   The new PNG illustrates how input data moves through the processing
+#   stages.  Updated text.txt to reference the image.
+#   (save and close the editor)
+\end{minted}
+\subsubsection{5. Verify the commit}
+\label{sec:org7728d5a}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git log --oneline -1
+# Example output:
+a3f5c2d (HEAD -> main) Add diagram of the data flow and update notes
+\end{minted}
+The hash (`a3f5c2d`) uniquely identifies the commit.
+\subsubsection{6. Push the commit to GitHub}
+\label{sec:orge328cd9}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git push origin main
+\end{minted}
+\begin{itemize}
+\item If this is your first push of the branch, you can add `-u` to set the upstream tracking automatically: `git push -u origin main`.
+\item After the push, the GitHub web page will show the new commit and the updated files.
+\end{itemize}
+\subsubsection{7. Quick checklist after a check-in}
+\label{sec:orge322d5d}
+\begin{itemize}
+\item Run `git status` – it should report “nothing to commit, working tree clean”.
+\item Verify on GitHub that the changes appear as expected.
+\item Write a short note in your personal Org journal (optional) linking to
+the commit hash for future reference.
+\end{itemize}
+\subsubsection{One-liner summary for the whole flow}
+\label{sec:org66ed0a5}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# make changes -> stage -> commit -> push
+git add . && git commit -m "Brief message" && git push
+\end{minted}
+
+This single command works when you are confident that \textbf{all} changes in the working directory should be committed. For a more controlled approach, split the steps as described above.
+
+Now you know how to “check in” your work so that it is safely recorded in the Git history and shared with collaborators on GitHub.
+\subsection{Reverting to the previous version}
+\label{sec:orgcbb78d8}
+Sometimes you edit a file, realize the changes were a mistake, or simply want
+ to start over.  As long as you \textbf{\textbf{haven’t committed}} those edits, Git can throw
+ them away and restore the file exactly as it was in the most recent commit.
+
+The following steps work for a single file or for \textbf{all} changes in the
+working tree.
+\subsubsection{1. Check what is currently modified}
+\label{sec:orgbebebfc}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git status
+\end{minted}
+You will see something like:
+\begin{verbatim}
+Changes not staged for commit:
+   modified:   text.txt
+Untracked files:
+  new-file.txt
+\end{verbatim}
+
+\begin{itemize}
+\item \textbf{Modified} files are tracked and have new content.
+\item \textbf{Untracked} files are new; Git does not know about them yet.
+\end{itemize}
+\subsection{2. Discard changes in a \textbf{\textbf{tracked}} file}
+\label{sec:org9569aa5}
+If you want to revert `text.txt` to the version that is stored in the
+latest commit:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# The `--` separates options from the file name (helps when a file name
+# starts with a dash).
+git restore --staged text.txt   # only needed if the file was staged
+git restore text.txt
+\end{minted}
+
+After running the command, `git status` will no longer list `text.txt`
+under “Changes not staged”.
+
+ \textbf{\textbf{Why `git restore`?}}  
+`git restore` is the modern, easy-to-remember command for undoing edits.
+Older tutorials use `git checkout -- <file>`, which still works but is
+considered deprecated for this purpose.
+\subsubsection{3. Discard \textbf{\textbf{all}} local modifications (tracked files only)}
+\label{sec:org5467856}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git restore --source=HEAD --staged --worktree .
+\end{minted}
+
+\begin{itemize}
+\item `--source=HEAD` tells Git to copy the content from the current commit.
+\item `--staged` removes any staged snapshots.
+\item `--worktree` updates the working-directory files.
+\item The final `.` means “apply to every path”.
+\end{itemize}
+\subsubsection{4. Remove \textbf{\textbf{untracked}} (new) files}
+\label{sec:orgc1ddd2d}
+Untracked files are not part of any commit, so “reverting” them means simply
+deleting them.  Git can clean them up safely:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Show what would be removed first (dry-run)
+git clean -n
+
+# If the list looks correct, actually delete them:
+git clean -f
+# For directories as well (e.g., a stray `temp/` folder):
+git clean -fd
+\end{minted}
+\subsubsection{5. Quick “undo everything” one-liner}
+\label{sec:org377edef}
+If you are certain you want to throw away \textbf{\textbf{all}} changes—both modified
+tracked files and untracked files/directories—run:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git reset --hard HEAD   # discard all staged/unstaged modifications
+git clean -fd           # delete all untracked files and folders
+\end{minted}
+
+\textbf{Warning:} This permanently discards any work that has not been committed.
+   Use the dry-run (`git clean -n`) first if you are unsure.
+\subsubsection{6. Verify the clean state}
+\label{sec:org39488aa}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git status
+# Expected output:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+\end{minted}
+
+Now you can safely back out of unwanted edits and return to the last saved
+version that lives in your Git history.  Remember: \textbf{\textbf{only committed work is
+permanent}}; everything else can be tossed away with the commands above.
+\section{Advanced usage}
+\label{sec:org44f65d4}
+git provides a rich feature set to address more complicated scenarios. Here a quick overview of the more common ones.
+\subsection{Reverting to random version}
+\label{sec:org164e433}
+At any time you can go back to an earlier snapshot of your project – for example, to see how a document looked a week ago, or to undo a series of bad changes. Git identifies each snapshot with a \textbf{\textbf{commit hash}} (a short hexadecimal string). Below are three common ways to “revert” to such a version, together with when to use each method.
+\subsubsection{1. Look at the history to find the commit you want}
+\label{sec:org0de8a3f}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Show a compact list of recent commits (one line per commit)
+git log --oneline --decorate --graph --all
+# Example output:
+a3f5c2d (HEAD -> main, origin/main) Add diagram of the data flow
+9b2e1f7 Update notes on section 2
+4d8c9ab Initial commit
+# The left-most string (e.g., `9b2e1f7`) is the commit hash.
+# You can copy the first 7 characters; they are enough for Git to locate it.
+\end{minted}
+\subsubsection{2. Checkout the old commit \textbf{temporarily} (read-only view)}
+\label{sec:org38e8c56}
+Use this if you just want to inspect the old state without altering the
+current branch.
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git checkout 9b2e1f7
+ # You are now in a "detached HEAD" state: the files on disk reflect the
+# chosen commit, but no branch pointer moves.
+# To go back to the latest version on `main`:
+git checkout main
+\end{minted}
+\subsubsection{3. Reset the current branch to the old commit (destructive)}
+\label{sec:org7e83b61}
+This \textbf{rewrites} history: the branch pointer moves back to the selected commit, discarding any commits that came after it (unless you keep their hashes). Use only when you are sure those newer commits are not needed (or you have them saved elsewhere).
+
+\begin{itemize}
+\item \textbf{\textbf{Hard reset}} – discard all changes in the working tree and index:
+\end{itemize}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git reset --hard 9b2e1f7
+# After this, `git log --oneline` will show `9b2e1f7` as the latest commit.
+\end{minted}
+
+\begin{itemize}
+\item \textbf{\textbf{Soft reset}} – keep the changes as \textbf{unstaged} modifications:
+\end{itemize}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git reset --soft 9b2e1f7
+# The later commits are undone, but their diffs appear as changes ready
+# to be recommitted (you can edit or stage them selectively).
+\end{minted}
+\textbf{\textbf{Caution:}} If you have already pushed the newer commits to a remote
+repository, a hard reset will cause a divergence.  In that case you must
+force-push (`git push -f`) \textbf{\textbf{or}} use the safer “revert” approach below.
+\subsubsection{4. Revert a specific commit (non-destructive, creates a new commit)}
+\label{sec:org8446e22}
+When the unwanted changes have already been shared with others, you usually
+\textbf{revert} rather than reset. `git revert` creates a new commit that undoes the
+effects of the chosen commit, preserving history.
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Revert the bad commit (e.g., 9b2e1f7)
+git revert 9b2e1f7
+# An editor opens for the revert commit message; accept the default
+# or add a brief note, then save and close.
+
+# Push the revert commit to GitHub
+git push origin main
+\end{minted}
+
+You can also revert a \textbf{range} of commits:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Revert the three most recent commits (HEAD~3..HEAD)
+git revert --no-commit HEAD~3..HEAD
+# Now all the changes are staged but not yet committed.
+# Review / edit them, then create a single revert commit:
+git commit -m "Revert last three bad changes"
+\end{minted}
+\subsubsection{5. Quick cheat-sheet}
+\label{sec:orga16afed}
+
+\begin{center}
+\begin{tabular}{ll}
+Goal & Command (replace `<hash>` with your commit)\\
+\hline
+Just look at an old version & `git checkout <hash>`\\
+Go back permanently (local only) & `git reset --hard <hash>`\\
+Keep changes as unstaged edits & `git reset --soft <hash>`\\
+Undo a shared commit while preserving history & `git revert <hash>`\\
+Undo a range of commits (no commit until ready) & `git revert --no-commit <old>..<new>`\\
+\end{tabular}
+
+\end{center}
+\subsubsection{6. Restoring after a detached-HEAD checkout}
+\label{sec:org60cd0d3}
+If you used `git checkout <hash>` to explore and then decide you actually
+want to keep that state as a new branch (see below):
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# While still on the detached HEAD:
+git switch -c recovered-version
+# This creates a new branch named `recovered-version` at that commit.
+# Push it if you wish:
+git push -u origin recovered-version
+\end{minted}
+Now you have a full toolbox for moving your project back to any earlier snapshot—whether you just want to peek, permanently roll back, or safely undo a change that’s already been shared.
+\subsection{Working with branches}
+\label{sec:orgf192192}
+A \textbf{branch} is a lightweight, independent line of development. Think of it as a parallel copy of your project where you can try out ideas without disturbing the main work. When the experiment is successful you can bring the changes back into the main line (usually the `main` branch) by \textbf{merging}.
+\subsubsection{Why use branches?}
+\label{sec:org28a3cf4}
+\begin{itemize}
+\item \textbf{\textbf{Safety}} – experiment, refactor, or fix bugs without risking the stable version.
+\item \textbf{\textbf{Collaboration}} – each contributor can work on their own branch and later combine the results.
+\item \textbf{\textbf{Feature isolation}} – keep new features separate until they are finished and reviewed.
+\item \textbf{\textbf{Easy rollback}} – discard an entire branch if the work turns out to be a dead end.
+\end{itemize}
+\subsubsection{Basic branch workflow}
+\label{sec:org63a5432}
+\begin{enumerate}
+\item Create a new branch from the current state.
+\item Switch to that branch and make commits.
+\item When ready, merge the branch back into `main`.
+\item Optionally delete the branch.
+\end{enumerate}
+\subsubsection{1. Create a branch}
+\label{sec:orga6a7938}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Create a branch named "feature-summary"
+git branch feature-summary
+
+# Or, create *and* switch to it in one step:
+git switch -c feature-summary
+# (Older Git versions use `git checkout -b feature-summary`)
+\end{minted}
+
+After the command you are on the new branch; `git status` will show `On branch feature-summary`.
+\subsubsection{2. List existing branches}
+\label{sec:org941c98e}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git branch          # local branches, * marks the current one
+git branch -a       # includes remote-tracking branches
+# Example output:
+* feature-summary
+  main
+   remotes/origin/main
+\end{minted}
+\subsubsection{3. Delete a branch}
+\label{sec:org39439a6}
+\begin{itemize}
+\item \textbf{\textbf{Delete a local branch}} (only when it is no longer needed):
+\end{itemize}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git branch -d feature-summary
+# Use `-D` (capital D) to force deletion even if the branch
+# hasn’t been merged yet.
+\end{minted}
+
+\begin{itemize}
+\item \textbf{\textbf{Delete a remote branch}} (e.g., on GitHub):
+\end{itemize}
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git push origin --delete feature-summary
+\end{minted}
+\subsubsection{4. Merge a branch into `main`}
+\label{sec:org1e0442b}
+\begin{enumerate}
+\item First, ensure `main` is up-to-date:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git switch main
+git pull origin main      # fetch latest remote changes
+\end{minted}
+
+\setcounter{enumi}{1}
+\item Merge the feature branch:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git merge --no-ff feature-summary
+# `--no-ff` forces a merge commit even if a fast-forward is possible,
+# making the history easier to read.
+# If there are no conflicts you will see a new merge commit.
+\end{minted}
+
+\setcounter{enumi}{2}
+\item Resolve conflicts (if any):
+\begin{itemize}
+\item Git will mark the conflicted files with `<<<<<<<`, `=======`,
+and `>>>>>>>` sections. This typically looks like this
+\end{itemize}
+\begin{verbatim}
+Text that is unmodified
+<<<<<<< HEAD
+This is your change (on the current branch).
+=======
+This is the incoming change (from the branch you're merging).
+>>>>>>> branch-name
+\end{verbatim}
+
+\begin{itemize}
+\item Delete the markers and edit the text until it looks exactly how you want the final version to be. You can keep one side, keep both, or write something entirely, then stage and commit the edited file:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git add <resolved-files>
+git commit          # completes the merge
+\end{minted}
+\end{itemize}
+
+\setcounter{enumi}{3}
+\item Push the updated `main` to GitHub:
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+git push origin main
+\end{minted}
+\end{enumerate}
+\subsubsection{5. Quick cheat-sheet}
+\label{sec:org9c96b05}
+\begin{center}
+\begin{tabular}{ll}
+Action & Command(s)\\
+\hline
+Create \& switch to new branch & `git switch -c <name>`\\
+Switch to existing branch & `git switch <name>`\\
+List local branches & `git branch`\\
+Delete local branch (merged) & `git branch -d <name>`\\
+Force-delete local branch & `git branch -D <name>`\\
+Delete remote branch & `git push origin --delete <name>`\\
+Merge branch into current branch & `git merge --no-ff <branch>`\\
+Abort an ongoing merge & `git merge --abort`\\
+Rebase current branch onto another & `git rebase <base-branch>` (advanced, optional)\\
+\end{tabular}
+
+\end{center}
+\subsection{Collaborative work}
+\label{sec:org2c9b481}
+When working in  team, it is best to follow this procedure:
+\begin{enumerate}
+\item pull the latest version from the shared GitHub account
+\item when you edit the file, do frequent local check ins.
+\item push changes into the shared account once you have reached a working milestone.
+\item Before pulling new versions, make sure that all your local edits are committed locally. If you can't pull because of uncommitted changes, you can temporarily stash them.
+\item If your changes require review by other team members, it is best to create a pull request (see below)
+\item If create entirely new features, it might be best to create a branch
+\end{enumerate}
+\subsection{When and how to use pull requests}
+\label{sec:org3321465}
+A \textbf{pull request} (PR) is GitHub’s way of asking “Can we merge these changes from one branch into another?” It provides a lightweight review process, runs automated checks, and records the discussion around a set of changes. Even for non-technical writers, PRs are useful because they let you:
+
+\begin{itemize}
+\item \textbf{\textbf{Ask for feedback}} before a change becomes permanent.
+\item \textbf{\textbf{Keep a clear history}} of why a change was made.
+\item \textbf{\textbf{Run CI checks}} (e.g., spell-checking, linting) automatically.
+\item \textbf{\textbf{Collaborate}} with teammates without sharing your local machine.
+\end{itemize}
+\subsubsection{When should you open a PR?**}
+\label{sec:org50d673a}
+\begin{center}
+\begin{tabular}{ll}
+Situation & Open a PR?\\
+\hline
+Adding a new feature or document section & \(\checkmark\)\\
+Fixing a typo or small formatting change & \(\checkmark\) (optional)\\
+Refactoring the folder structure or moving files & \(\checkmark\)\\
+Updating the README or other project metadata & \(\checkmark\)\\
+Making experimental changes you may discard later & \(\checkmark\) (use a feature branch)\\
+Quick local edits that never need review & \xmark (commit directly on `main`)\\
+\end{tabular}
+
+\end{center}
+\subsubsection{Typical PR workflow (step-by-step)**}
+\label{sec:org464f0bd}
+\begin{enumerate}
+\item \textbf{\textbf{Create a branch}} for the work you are about to do.  
+\begin{verbatim}
+git switch -c update-readme
+\end{verbatim}
+\item \textbf{\textbf{Make your edits}} (add files, modify text, etc.) and \textbf{\textbf{commit}} them.  
+\begin{verbatim}
+git add README.md
+git commit -m "Improve README with installation instructions"
+\end{verbatim}
+\item \textbf{\textbf{Push the branch}} to GitHub.  
+\begin{verbatim}
+git push -u origin update-readme
+\end{verbatim}
+\item \textbf{\textbf{Open a Pull Request}}  
+\begin{itemize}
+\item Go to the repository page on GitHub.
+\item GitHub will usually display a banner “Compare \& pull request” for the
+freshly-pushed branch – click it.
+\item If you don’t see the banner, click the “Pull requests” tab -> “New pull
+request”, then select `base: main` and `compare: update-readme`.
+\item Fill in a \textbf{\textbf{title}} (short summary) and a \textbf{\textbf{description}} (what changed,
+why, any open questions).
+\item Click \textbf{\textbf{Create pull request}}.
+\end{itemize}
+\item \textbf{\textbf{Review \& discussion}} (optional)  
+\begin{itemize}
+\item Invite collaborators to comment.
+\item Address feedback by making additional commits on the same branch; they
+appear automatically in the open PR.
+\end{itemize}
+\item \textbf{\textbf{Merge}} the PR when it’s approved.  
+\begin{itemize}
+\item On the PR page click \textbf{\textbf{Merge pull request}} -> \textbf{\textbf{Confirm merge}}.
+\item Choose \textbf{\textbf{“Create a merge commit”}} (default) or \textbf{\textbf{“Squash and merge”}}
+if you prefer a single commit.
+\item After merging, you may delete the feature branch (GitHub offers a button).
+\end{itemize}
+\item \textbf{\textbf{Sync your local `main`}} branch.  
+\begin{verbatim}
+git switch main
+git pull origin main
+\end{verbatim}
+\end{enumerate}
+\subsubsection{Using the GitHub CLI (optional, command-line lovers)**}
+\label{sec:orgb9275ad}
+If you prefer staying inside a terminal, the `gh` tool can create PRs without
+opening a browser.
+
+\begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
+# Install (once):
+#   brew install gh   # macOS
+#   sudo apt install gh   # Debian/Ubuntu
+# Authenticate:
+gh auth login
+
+# From your feature branch:
+gh pr create --title "Improve README" \
+               --body "Added installation steps and clarified usage." \
+               --base main \
+               --head update-readme
+# The CLI will open an editor for the body if you omit `--body`.
+# To view open PRs:
+gh pr list
+# To merge a PR (once approved):
+gh pr merge <PR-number-or-URL> --merge
+\end{minted}
+\subsubsection{Best-practice checklist for a clean PR**}
+\label{sec:orgebfa92c}
+\begin{itemize}
+\item Keep the PR \textbf{\textbf{small}} (one logical change per PR).
+\item Write a \textbf{\textbf{descriptive title}} and a brief \textbf{\textbf{explanation}} of why the change
+is needed.
+\item Reference related issues (`Fixes \#12` or `Closes \#34`).
+\item Make sure the branch is \textbf{\textbf{up-to-date}} with `main` before opening:
+\begin{verbatim}
+git fetch origin
+git rebase origin/main   # or `git merge origin/main`
+\end{verbatim}
+\item Run any local checks (spell-check, lint) before pushing.
+\item After merging, \textbf{\textbf{delete}} the feature branch to keep the repo tidy.
+\end{itemize}
+\subsubsection{TL;DR**}
+\label{sec:orgbf3ce12}
+\begin{itemize}
+\item Create a branch -> edit -> commit -> push -> open PR on GitHub -> review ->
+merge -> delete branch -> pull `main`.
+\item PRs give you a safe, reviewable path to integrate changes, even for
+non-technical documentation work.
+\end{itemize}
+
+Now you have the complete picture: when a pull request makes sense and the exact
+steps to create, review, and merge one using either the GitHub web UI or the
+command-line `gh` tool. Happy collaborating!
+\end{document}

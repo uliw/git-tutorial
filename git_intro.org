@@ -43,29 +43,36 @@ This approach is probably more natural, but can be tricky with GitHub authentica
 1. *Create a folder* on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
 2. *Open the folder* in your file manager and add at least one file. A simple text file called text.txt works well. Write a short introduction, e.g.:
    #+BEGIN_EXAMPLE
-This is my first Git project. I am learning how to track changes and
-share my work on GitHub.
-#+END_EXAMPLE
+   This is my first Git project. I am learning how to track changes and
+   share my work on GitHub.
+   #+END_EXAMPLE
 
 3. *Initialize a Git repository* in that folder. Open a terminal, =cd= into the folder and type:
   #+BEGIN_SRC sh
   git init
   #+END_SRC
-This creates a hidden /.git/ directory that will store all version-control information.
+  This creates a hidden /.git/ directory that will store all version-control information.
 
-4. [@4] *Tell Git which files to track.* In the same terminal run:
+4. *Tell Git which files to track.* In the same terminal run:
    #+BEGIN_SRC sh
-git add .
-#+END_SRC
-The dot means “add everything in this folder”. So now, Git now knows about all the files in that folder.
+   git add .
+   #+END_SRC
+    The dot means “add everything in this folder”. So now, Git now knows about all the files in that folder.
 
-5. [@5] *Make the first commit.* A commit records a snapshot of the current state. Write a short, meaningful message such as “Initial commit”.
+5. *Make the first commit.* A commit records a snapshot of the current state. Write a short, meaningful message such as “Initial commit”.
       #+BEGIN_SRC sh
-git commit -m "Initial commit"
+      git commit -m "Initial commit"
       #+END_SRC
 An that is it! The next sections show you how to retrieve previous commits, how to create branches etc. Since more often than not, git is used alongside GitHub, these sections assume that you have a GitHub account. Since working with GitHub can be tricky, the next chapter explains how to link local and remote repositories. If you use git only locally, just ignore the section on setting up GitHub. In the sections afterward, simply ignore the commands that push and pull changes to GitHub, and the guide will work for your local repository as well.
 
-** Connecting to GitHub – Getting Past the “Permission Denied” Hurdle
+** Connecting to GitHub
+This is the tricky part. The recommended approach is to use a tool like VScode. However, I also describe the cmd-line approach. If you use git only locally, you can skip this chapter. If you use VScode, you only need to read the next sections.
+
+*** Connecting with VScode
+In the following I  assume you have VScode installed, and that you logged into VScode with your GitHub account.
+ In VScode, activate the command palette with  ~Alt-X~ , and type "Git: Initialize Repository", and follow the instructions.  The only time you have to pay attention is when you have to select whether your repository is public or private. Done, you can now skip to the "Everyday workflow" section.
+
+*** Getting Past the “Permission Denied” Hurdle
   GitHub no longer accepts a plain username / password pair for HTTPS pushes. You have three practical ways to authenticate without typing a long-lived personal-access-token (PAT) every time:
 
   1. **SSH keys** – a cryptographic key pair stored on your computer and registered with GitHub.
@@ -74,7 +81,7 @@ An that is it! The next sections show you how to retrieve previous commits, how 
 
 This is probably the most difficult part of using GitHub. As such, it is best, to create a project first on GitHub, and then pull into your local filesystem. Creating it locally first works too, but is more cumbersome with respect to authentication. Tools like VScode can be helpful here.
 
-*** 1. Using SSH Keys (no token needed)
+**** 1. Using SSH Keys (no token needed)
 #+BEGIN_SRC sh
 # a) Open a terminal and generate a new SSH key.
 #    The command asks for a file name; accept the default
@@ -104,7 +111,7 @@ git remote set-url origin git@github.com:your-user/my-first-project.git
 
 **Why this works:** GitHub trusts the public key you uploaded; the private key on your computer proves your identity each time you talk to GitHub.
 
-*** 2. Using a Credential Helper (stores a short-lived token)
+**** 2. Using a Credential Helper (stores a short-lived token)
 #+BEGIN_SRC sh
 # a) Generate a **single-use** token on GitHub (Settings -> Developer settings ->
 #    Personal access tokens -> Tokens (classic) -> Generate new token -> 
@@ -124,14 +131,14 @@ git config --global credential.helper store
 #    will replace the old entry automatically.
 #+END_SRC
 
-*** 3. Using GitHub Desktop (graphical, no manual tokens)
+**** 3. Using GitHub Desktop (graphical, no manual tokens)
 - Download and install GitHub Desktop from https://desktop.github.com/.
 - Sign in with your GitHub credentials – the app handles the OAuth token creation behind the scenes.
 - Clone the repository (File -> Clone repository) or add the local folder
 - Use the “Publish repository” button to push the initial commit.
 - Subsequent pushes are a single click; no token management required.
 
-*** Quick Decision Guide
+**** Quick Decision Guide
 | Preference                                          | Recommended Method                    |
 |-----------------------------------------------------+---------------------------------------|
 | Keep everything in the terminal                     | SSH keys                              |
@@ -139,10 +146,10 @@ git config --global credential.helper store
 | Want a point-and-click experience                   | GitHub Desktop                        |
 | Working on a shared workstation (no permanent keys) | Credential helper (short-lived token) |
 
-*** TL;DR for this tutorial  
+**** TL;DR for this tutorial  
 If you want the simplest “set-and-forget” experience without dealing with tokens, create an **SSH key** (Method 1) and use the SSH remote URL `git@github.com:your-user/my-first-project.git`. After the one-time key registration, all `git push` and `git pull` commands work silently.
 
-** Creating a project on GitHub first
+*** Creating a project on GitHub first
  Assuming you managed to the authentication hurdle, the following should work without a hitch. 
    1. Open a web browser and go to https://github.com.
    2. If you do not already have an account, click “Sign up” and follow the registration steps. After signing in, you will land on your GitHub dashboard.
@@ -159,7 +166,7 @@ git remote add origin https://github.com/your-user-name/my-first-project.git
 #+END_SRC
 This will create the new folder ~my-first-project~ and download any files you might have created on GitHub.
 
-** Creating a project locally and pushing it to GitHub
+*** Creating a project locally and pushing it to GitHub
 This approach is probably more natural, but can be tricky with GitHub authentication.
   
    1. *Create a folder* on your computer where you want the project to live. For example, on a typical desktop you could create a folder called “my-first-project” inside your Documents directory.
@@ -173,34 +180,34 @@ This approach is probably more natural, but can be tricky with GitHub authentica
    4. *Initialize a Git repository* in that folder. Open a terminal, =cd= into the
       folder and type:
     #+BEGIN_SRC sh
-git init
-#+END_SRC
+    git init
+    #+END_SRC
        This creates a hidden /.git/ directory that will store all version-control information.
 
-   5. [@5] *Tell Git which files to track.*  In the same terminal run:
+   5. *Tell Git which files to track.*  In the same terminal run:
     #+BEGIN_SRC sh
-git add .
-#+END_SRC
+    git add .
+    #+END_SRC
       The dot means “add everything in this folder”. Git now knows about all the files in this folder.
 
-   6. [@6] *Make the first commit.*  A commit records a snapshot of the current
-      state.  Write a short, meaningful message such as “Initial commit”.
+   6. *Make the first commit.* A commit records a snapshot of the current state. Write a short, meaningful message such as “Initial commit”.
            #+BEGIN_SRC sh
-git commit -m "Initial commit"
-      #+END_SRC
+           git commit -m "Initial commit"
+           #+END_SRC
 
-   7. [@7] *Connect the local repository to the GitHub repository* you created earlier.  Copy the URL shown on GitHub (it ends with /.git/).  Then run:
-    #+BEGIN_SRC sh
+   7. *Connect the local repository to the GitHub repository* you created earlier.  Copy the URL shown on GitHub (it ends with /.git/).  Then run:
+#+BEGIN_SRC sh
 git remote add origin https://github.com/your-user/my-first-project.git
+# This tells Git where the “remote” (online) copy lives. 
 #+END_SRC
-     This tells Git where the “remote” (online) copy lives. 
 
-   8. [@8]. *Push your local commit to GitHub.*  The first push also creates the
+   8. [@8]  *Push your local commit to GitHub.*  The first push also creates the
      default branch (usually called /main/).  Run:
-        #+BEGIN_SRC sh
-    git push -u origin main
+     #+BEGIN_SRC sh
+     git push -u origin main
      #+END_SRC
-     You may be prompted for your GitHub username and password (use your personal access token). After a moment you will see a success message.
+     You may be prompted for your GitHub username and password (use your
+      personal access token). After a moment you will see a success message.
 
    9. [@9] *Verify the upload.* Return to the GitHub page for your repository and refresh it. You should now see the README and notes files listed, together with the commit message “Initial commit”.
 

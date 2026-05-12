@@ -12,7 +12,6 @@
 #+latex_header: \hypersetup{colorlinks=true,linkcolor=Navy,filecolor=Navy,urlcolor=Navy,citecolor=Navy,anchorcolor=Navy}
 
 \maketitle
-
 \tableofcontents
 \pagebreak
 
@@ -214,7 +213,7 @@ git remote add origin https://github.com/your-user/my-first-project.git
  *Result:* Your local project is now version-controlled with Git, and a copy of it lives on GitHub. From this point onward you can continue to edit files, commit changes, and push updates, while also being able to retrieve earlier versions if needed.
 
 * Everyday workflow
-While git is powerful, one typically uses only a few commands on a day by day basis. 
+While git is powerful, one typically uses only a few commands on a day by day basis. Below I show the commands for the cmd-line, but this will also work with VScode. However, VScode will only expose the full git-interface if you open the root folder of your git managed project. Opening just one file, will not show the full git interface.
 ** Ignoring Files
 Not every file you create belongs in the history of your project. Some files are temporary, generated automatically, or contain private information. Adding them to Git would clutter the commit log, waste storage, and—worst of all—might accidentally publish secrets.
 

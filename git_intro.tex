@@ -1,4 +1,4 @@
-% Created 2026-05-11 Mon 10:57
+% Created 2026-05-12 Tue 09:56
 % Intended LaTeX compiler: xelatex
 \documentclass[11pt,letter]{scrartcl}
 
@@ -40,7 +40,7 @@
 \tableofcontents
 \pagebreak
 \section{What is git}
-\label{sec:orgc125326}
+\label{sec:orgcf27411}
 This short tutorial is aimed at readers who are curious about version control but have little or no programming background. We will explain the ideas behind \emph{Git} using plain language and simple, real-world analogies. The tutorial is divided into three main sections:
 
 \begin{enumerate}
@@ -51,7 +51,7 @@ This short tutorial is aimed at readers who are curious about version control bu
 
 Feel free to read straight through, or jump to the section that interests you most.
 \subsection{What is Git?}
-\label{sec:org70fa596}
+\label{sec:org3f10f98}
 Imagine you are writing a book with a notebook. Every time you finish a paragraph, you make a copy of the page and store it in a folder. Later, you can look back at any previous version, compare changes, or even restore an older version if you don’t like the latest edits.
 
 Git works exactly like that notebook, but for digital files. It is a \emph{version control system} a tool that records the history of changes to your files. Each saved state is called a \emph{commit}, and the collection of commits forms a \emph{repository} (or \emph{repo} for short). The repository lives on your computer, and optionally on a remote server (like GitHub or GitLab) so you can share your work with others.
@@ -65,7 +65,7 @@ Why does this matter for non-technical users?
 
 In short, Git gives you a reliable, organized way to track the evolution of any set of files, whether they are code, or text documents (this does not work for binary files like word documents, or images). The rest of this tutorial will show you, step by step, how to create a repository, make commits, and use Git’s powerful features—without ever needing to write a single line of code. Note that git is a local program, and does not require any internet access, whereas GitHub is a commercial service, that requires an account. To learn the git concepts, there is no need to have a GitHub account. So the first part walks you through the using git locally, and the second part deals with using git together with GitHub. This tutorial uses the cmd line as the smallest common denominator between various operating systems, however you can also use graphical tools. Simply google, e.g., "Commit changes to git with VScode" etc. The concepts are the same.
 \section{Getting started}
-\label{sec:orgc1dfa04}
+\label{sec:orgb716936}
 Once you have git installed, creating a project locally is straightforward:
 This approach is probably more natural, but can be tricky with GitHub authentication.
 
@@ -96,14 +96,14 @@ git commit -m "Initial commit"
 \end{enumerate}
 An that is it! The next sections show you how to retrieve previous commits, how to create branches etc. Since more often than not, git is used alongside GitHub, these sections assume that you have a GitHub account. Since working with GitHub can be tricky, the next chapter explains how to link local and remote repositories. If you use git only locally, just ignore the section on setting up GitHub. In the sections afterward, simply ignore the commands that push and pull changes to GitHub, and the guide will work for your local repository as well.
 \subsection{Connecting to GitHub}
-\label{sec:org1180aeb}
+\label{sec:org4640d34}
 This is the tricky part. The recommended approach is to use a tool like VScode. However, I also describe the cmd-line approach. If you use git only locally, you can skip this chapter. If you use VScode, you only need to read the next sections.
 \subsubsection{Connecting with VScode}
-\label{sec:orgd244847}
+\label{sec:orgafdea72}
 In the following I  assume you have VScode installed, and that you logged into VScode with your GitHub account.
  In VScode, activate the command palette with  \texttt{Alt-X} , and type "Git: Initialize Repository", and follow the instructions.  The only time you have to pay attention is when you have to select whether your repository is public or private. Done, you can now skip to the "Everyday workflow" section.
 \subsubsection{Getting Past the “Permission Denied” Hurdle}
-\label{sec:org3b15854}
+\label{sec:org4633a54}
 GitHub no longer accepts a plain username / password pair for HTTPS pushes. You have three practical ways to authenticate without typing a long-lived personal-access-token (PAT) every time:
 
 \begin{enumerate}
@@ -114,7 +114,7 @@ GitHub no longer accepts a plain username / password pair for HTTPS pushes. 
 
 This is probably the most difficult part of using GitHub. As such, it is best, to create a project first on GitHub, and then pull into your local filesystem. Creating it locally first works too, but is more cumbersome with respect to authentication. Tools like VScode can be helpful here.
 \paragraph{1. Using SSH Keys (no token needed)}
-\label{sec:orgb74bbd3}
+\label{sec:org6f3a69e}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # a) Open a terminal and generate a new SSH key.
 #    The command asks for a file name; accept the default
@@ -144,7 +144,7 @@ git remote set-url origin git@github.com:your-user/my-first-project.git
 
 \textbf{\textbf{Why this works:}} GitHub trusts the public key you uploaded; the private key on your computer proves your identity each time you talk to GitHub.
 \paragraph{2. Using a Credential Helper (stores a short-lived token)}
-\label{sec:org867057d}
+\label{sec:org418af25}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # a) Generate a **single-use** token on GitHub (Settings -> Developer settings ->
 #    Personal access tokens -> Tokens (classic) -> Generate new token -> 
@@ -164,7 +164,7 @@ git config --global credential.helper store
 #    will replace the old entry automatically.
 \end{minted}
 \paragraph{3. Using GitHub Desktop (graphical, no manual tokens)}
-\label{sec:org167d75b}
+\label{sec:org4eb5003}
 \begin{itemize}
 \item Download and install GitHub Desktop from \url{https://desktop.github.com/}.
 \item Sign in with your GitHub credentials – the app handles the OAuth token creation behind the scenes.
@@ -173,7 +173,7 @@ git config --global credential.helper store
 \item Subsequent pushes are a single click; no token management required.
 \end{itemize}
 \paragraph{Quick Decision Guide}
-\label{sec:org24b2ea0}
+\label{sec:org30a6501}
 \begin{center}
 \begin{tabular}{ll}
 Preference & Recommended Method\\
@@ -186,10 +186,10 @@ Working on a shared workstation (no permanent keys) & Credential helper (short-l
 
 \end{center}
 \paragraph{TL;DR for this tutorial}
-\label{sec:orgfbd676d}
+\label{sec:orge18d005}
 If you want the simplest “set-and-forget” experience without dealing with tokens, create an \textbf{\textbf{SSH key}} (Method 1) and use the SSH remote URL `git@github.com:your-user/my-first-project.git`. After the one-time key registration, all `git push` and `git pull` commands work silently.
 \subsubsection{Creating a project on GitHub first}
-\label{sec:orgdf4626b}
+\label{sec:orgd76fe15}
 Assuming you managed to the authentication hurdle, the following should work without a hitch. 
 \begin{enumerate}
 \item Open a web browser and go to \url{https://github.com}.
@@ -208,7 +208,7 @@ git remote add origin https://github.com/your-user-name/my-first-project.git
 \end{minted}
 This will create the new folder \texttt{my-first-project} and download any files you might have created on GitHub.
 \subsubsection{Creating a project locally and pushing it to GitHub}
-\label{sec:org9ca4790}
+\label{sec:orgb29e47f}
 This approach is probably more natural, but can be tricky with GitHub authentication.
 
 \begin{enumerate}
@@ -261,15 +261,15 @@ You may be prompted for your GitHub username and password (use your
 
 \textbf{Result:} Your local project is now version-controlled with Git, and a copy of it lives on GitHub. From this point onward you can continue to edit files, commit changes, and push updates, while also being able to retrieve earlier versions if needed.
 \section{Everyday workflow}
-\label{sec:org1e07196}
-While git is powerful, one typically uses only a few commands on a day by day basis. 
+\label{sec:orgee1d5f9}
+While git is powerful, one typically uses only a few commands on a day by day basis. Below I show the commands for the cmd-line, but this will also work with VScode. However, VScode will only expose the full git-interface if you open the root folder of your git managed project. Opening just one file, will not show the full git interface.
 \subsection{Ignoring Files}
-\label{sec:orgb1e1e5e}
+\label{sec:org30d6aff}
 Not every file you create belongs in the history of your project. Some files are temporary, generated automatically, or contain private information. Adding them to Git would clutter the commit log, waste storage, and—worst of all—might accidentally publish secrets.
 
 Git solves this with a plain-text file named \textbf{\textbf{.gitignore}} placed in the root of the repository (or in any subdirectory for scoped rules). Each line in that file tells Git “don’t track anything that matches this pattern”.
 \subsubsection{Why ignore files?}
-\label{sec:org722eb60}
+\label{sec:org22c1e0c}
 \begin{itemize}
 \item \textbf{\textbf{Build artefacts}} (e.g., *.class, *.exe, *.o) are recreated each time you compile; they add noise and can cause merge conflicts.
 \item \textbf{\textbf{Editor/IDE caches}} (e.g., *.swp, *.sublime-project) are personal to your workstation.
@@ -277,7 +277,7 @@ Git solves this with a plain-text file named \textbf{\textbf{.gitignore}} placed
 \item \textbf{\textbf{Large binary blobs}} (e.g., *.zip, *.mp4) inflate repository size and slow down cloning.
 \end{itemize}
 \subsubsection{Creating and editing a .gitignore file}
-\label{sec:org16b8d69}
+\label{sec:orga56e6e1}
 Use any text editor to create a file named \texttt{.gitignore} in the root folder of your project 
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # Add patterns—one per line—to specify what Git should ignore.
@@ -295,7 +295,7 @@ temp/
 secret-config.yml
 \end{minted}
 \subsubsection{How patterns work}
-\label{sec:org5b7ecaf}
+\label{sec:org780e317}
 \begin{center}
 \begin{tabular}{ll}
 Pattern & Meaning\\
@@ -309,7 +309,7 @@ Pattern & Meaning\\
 
 \end{center}
 \subsubsection{Ignoring an entire sub-directory}
-\label{sec:orgb394476}
+\label{sec:orgfe8d94c}
 Suppose you have a directory `build/` that contains all compiled output.
 Add a single line:
 
@@ -319,7 +319,7 @@ build/
 
 Git will now ignore `build/` and any future files created inside it.
 \subsubsection{Updating the repository after changing .gitignore}
-\label{sec:orgf577be2}
+\label{sec:org521e6b8}
 Changing `.gitignore` does \textbf{\textbf{not}} automatically remove files that are already tracked. After editing your \texttt{gitignore} file follow these steps to apply the new rules:
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # 1. Stage the updated .gitignore file
@@ -340,7 +340,7 @@ git push
 \end{minted}
 After this, the ignored files remain on your local disk but are no longer part of future commits. Anyone who clones the repository will receive only the tracked files.
 \subsubsection{Quick checklist for a clean .gitignore}
-\label{sec:org3b237a5}
+\label{sec:org554e787}
 \begin{enumerate}
 \item Add generic patterns first (e.g., \texttt{*.log}, \texttt{*.tmp}).
 \item Add project-specific directories (e.g., \texttt{node\_modules/}, \texttt{dist\textasciitilde{}/}).
@@ -350,7 +350,7 @@ After this, the ignored files remain on your local disk but are no longer part o
 
 Now you have a tidy repository that tracks only the files that truly matter, while all the clutter stays safely out of Git’s history.
 \subsection{Checking in changed code}
-\label{sec:org622fb8b}
+\label{sec:org263391b}
 Once you have a Git repository set up (and an appropriate `.gitignore`), the normal workflow consists of three steps:
 
 \begin{enumerate}
@@ -359,10 +359,10 @@ Once you have a Git repository set up (and an appropriate `.gitignore`), the n
 \item \textbf{\textbf{Push}} – send the new commit to the remote repository on GitHub.
 \end{enumerate}
 \subsubsection{1. Make the changes you want}
-\label{sec:org4c9964a}
+\label{sec:org9c2224f}
 Edit any file in your project – for instance add a new paragraph to `text.txt`. Save the file.
 \subsubsection{2. See what has changed}
-\label{sec:orgd6dea94}
+\label{sec:orgc807893}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # Open a terminal and run:
 git status
@@ -388,7 +388,7 @@ diagram.png
 \item \textbf{Untracked} files are new to the repo; you must add them before committing.
 \end{itemize}
 \subsubsection{3. Stage the changes you want to include}
-\label{sec:org51c2144}
+\label{sec:orgb99d573}
 You can stage files one by one, or everything at once.
 \begin{itemize}
 \item \textbf{\textbf{Stage a single file}}
@@ -401,7 +401,7 @@ git add .
 \end{minted}
 \end{itemize}
 \subsubsection{4. Write a clear commit message}
-\label{sec:org958c819}
+\label{sec:orgec29b3c}
 A good commit message explains \textbf{what} changed \textbf{why} it changed. Keep it short (50 characters or fewer for the summary line) and, if needed, add a longer description on the next lines.
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # Commit with an inline message
@@ -418,7 +418,7 @@ git commit
 #   (save and close the editor)
 \end{minted}
 \subsubsection{5. Verify the commit}
-\label{sec:org0187ff2}
+\label{sec:orgedbe495}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git log --oneline -1
 # Example output:
@@ -426,7 +426,7 @@ a3f5c2d (HEAD -> main) Add diagram of the data flow and update notes
 \end{minted}
 The hash (`a3f5c2d`) uniquely identifies the commit.
 \subsubsection{6. Push the commit to GitHub}
-\label{sec:org951d35b}
+\label{sec:org9a39fa9}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git push origin main
 \end{minted}
@@ -435,7 +435,7 @@ git push origin main
 \item After the push, the GitHub web page will show the new commit and the updated files.
 \end{itemize}
 \subsubsection{7. Quick checklist after a check-in}
-\label{sec:org7e807cb}
+\label{sec:org94cd250}
 \begin{itemize}
 \item Run `git status` – it should report “nothing to commit, working tree clean”.
 \item Verify on GitHub that the changes appear as expected.
@@ -443,7 +443,7 @@ git push origin main
 the commit hash for future reference.
 \end{itemize}
 \subsubsection{One-liner summary for the whole flow}
-\label{sec:orgf3db65c}
+\label{sec:org7450fbe}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # make changes -> stage -> commit -> push
 git add . && git commit -m "Brief message" && git push
@@ -453,7 +453,7 @@ This single command works when you are confident that \textbf{all} changes in th
 
 Now you know how to “check in” your work so that it is safely recorded in the Git history and shared with collaborators on GitHub.
 \subsection{Reverting to the previous version}
-\label{sec:org2146d0e}
+\label{sec:org7bd0c2c}
 Sometimes you edit a file, realize the changes were a mistake, or simply want
  to start over.  As long as you \textbf{\textbf{haven’t committed}} those edits, Git can throw
  them away and restore the file exactly as it was in the most recent commit.
@@ -461,7 +461,7 @@ Sometimes you edit a file, realize the changes were a mistake, or simply want
 The following steps work for a single file or for \textbf{all} changes in the
 working tree.
 \subsubsection{1. Check what is currently modified}
-\label{sec:org10daa3a}
+\label{sec:orga34be56}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git status
 \end{minted}
@@ -478,7 +478,7 @@ Untracked files:
 \item \textbf{Untracked} files are new; Git does not know about them yet.
 \end{itemize}
 \subsection{2. Discard changes in a \textbf{\textbf{tracked}} file}
-\label{sec:org1826c83}
+\label{sec:orgebd6c59}
 If you want to revert `text.txt` to the version that is stored in the
 latest commit:
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -496,7 +496,7 @@ under “Changes not staged”.
 Older tutorials use `git checkout -- <file>`, which still works but is
 considered deprecated for this purpose.
 \subsubsection{3. Discard \textbf{\textbf{all}} local modifications (tracked files only)}
-\label{sec:org84a7a44}
+\label{sec:org8b91341}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git restore --source=HEAD --staged --worktree .
 \end{minted}
@@ -508,7 +508,7 @@ git restore --source=HEAD --staged --worktree .
 \item The final `.` means “apply to every path”.
 \end{itemize}
 \subsubsection{4. Remove \textbf{\textbf{untracked}} (new) files}
-\label{sec:org44077df}
+\label{sec:orgcca8c10}
 Untracked files are not part of any commit, so “reverting” them means simply
 deleting them.  Git can clean them up safely:
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -521,7 +521,7 @@ git clean -f
 git clean -fd
 \end{minted}
 \subsubsection{5. Quick “undo everything” one-liner}
-\label{sec:orgd597731}
+\label{sec:org811f154}
 If you are certain you want to throw away \textbf{\textbf{all}} changes—both modified
 tracked files and untracked files/directories—run:
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -532,7 +532,7 @@ git clean -fd           # delete all untracked files and folders
 \textbf{Warning:} This permanently discards any work that has not been committed.
    Use the dry-run (`git clean -n`) first if you are unsure.
 \subsubsection{6. Verify the clean state}
-\label{sec:org884af79}
+\label{sec:orgb5cd218}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git status
 # Expected output:
@@ -546,13 +546,13 @@ Now you can safely back out of unwanted edits and return to the last saved
 version that lives in your Git history.  Remember: \textbf{\textbf{only committed work is
 permanent}}; everything else can be tossed away with the commands above.
 \section{Advanced usage}
-\label{sec:orged0862f}
+\label{sec:org68532f9}
 git provides a rich feature set to address more complicated scenarios. Here a quick overview of the more common ones.
 \subsection{Reverting to random version}
-\label{sec:orgd01d764}
+\label{sec:org4fbe97b}
 At any time you can go back to an earlier snapshot of your project – for example, to see how a document looked a week ago, or to undo a series of bad changes. Git identifies each snapshot with a \textbf{\textbf{commit hash}} (a short hexadecimal string). Below are three common ways to “revert” to such a version, together with when to use each method.
 \subsubsection{1. Look at the history to find the commit you want}
-\label{sec:org6e84956}
+\label{sec:org8b29f8c}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # Show a compact list of recent commits (one line per commit)
 git log --oneline --decorate --graph --all
@@ -564,7 +564,7 @@ a3f5c2d (HEAD -> main, origin/main) Add diagram of the data flow
 # You can copy the first 7 characters; they are enough for Git to locate it.
 \end{minted}
 \subsubsection{2. Checkout the old commit \textbf{temporarily} (read-only view)}
-\label{sec:org4f14013}
+\label{sec:org1c4c510}
 Use this if you just want to inspect the old state without altering the
 current branch.
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -575,7 +575,7 @@ git checkout 9b2e1f7
 git checkout main
 \end{minted}
 \subsubsection{3. Reset the current branch to the old commit (destructive)}
-\label{sec:orga68db5e}
+\label{sec:org8b4e531}
 This \textbf{rewrites} history: the branch pointer moves back to the selected commit, discarding any commits that came after it (unless you keep their hashes). Use only when you are sure those newer commits are not needed (or you have them saved elsewhere).
 
 \begin{itemize}
@@ -598,7 +598,7 @@ git reset --soft 9b2e1f7
 repository, a hard reset will cause a divergence.  In that case you must
 force-push (`git push -f`) \textbf{\textbf{or}} use the safer “revert” approach below.
 \subsubsection{4. Revert a specific commit (non-destructive, creates a new commit)}
-\label{sec:org65c3d65}
+\label{sec:org9432480}
 When the unwanted changes have already been shared with others, you usually
 \textbf{revert} rather than reset. `git revert` creates a new commit that undoes the
 effects of the chosen commit, preserving history.
@@ -621,7 +621,7 @@ git revert --no-commit HEAD~3..HEAD
 git commit -m "Revert last three bad changes"
 \end{minted}
 \subsubsection{5. Quick cheat-sheet}
-\label{sec:org5aa778e}
+\label{sec:orgc735e25}
 
 \begin{center}
 \begin{tabular}{ll}
@@ -636,7 +636,7 @@ Undo a range of commits (no commit until ready) & `git revert --no-commit <old>.
 
 \end{center}
 \subsubsection{6. Restoring after a detached-HEAD checkout}
-\label{sec:orga923ad1}
+\label{sec:org7d308d6}
 If you used `git checkout <hash>` to explore and then decide you actually
 want to keep that state as a new branch (see below):
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -648,10 +648,10 @@ git push -u origin recovered-version
 \end{minted}
 Now you have a full toolbox for moving your project back to any earlier snapshot—whether you just want to peek, permanently roll back, or safely undo a change that’s already been shared.
 \subsection{Working with branches}
-\label{sec:orga747f08}
+\label{sec:orge99d732}
 A \textbf{branch} is a lightweight, independent line of development. Think of it as a parallel copy of your project where you can try out ideas without disturbing the main work. When the experiment is successful you can bring the changes back into the main line (usually the `main` branch) by \textbf{merging}.
 \subsubsection{Why use branches?}
-\label{sec:org2922b8a}
+\label{sec:org7e51b2f}
 \begin{itemize}
 \item \textbf{\textbf{Safety}} – experiment, refactor, or fix bugs without risking the stable version.
 \item \textbf{\textbf{Collaboration}} – each contributor can work on their own branch and later combine the results.
@@ -659,7 +659,7 @@ A \textbf{branch} is a lightweight, independent line of development. Think of it
 \item \textbf{\textbf{Easy rollback}} – discard an entire branch if the work turns out to be a dead end.
 \end{itemize}
 \subsubsection{Basic branch workflow}
-\label{sec:orgee4444f}
+\label{sec:org7a2c9fd}
 \begin{enumerate}
 \item Create a new branch from the current state.
 \item Switch to that branch and make commits.
@@ -667,7 +667,7 @@ A \textbf{branch} is a lightweight, independent line of development. Think of it
 \item Optionally delete the branch.
 \end{enumerate}
 \subsubsection{1. Create a branch}
-\label{sec:orgeb93e52}
+\label{sec:orgc139c2d}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 # Create a branch named "feature-summary"
 git branch feature-summary
@@ -679,7 +679,7 @@ git switch -c feature-summary
 
 After the command you are on the new branch; `git status` will show `On branch feature-summary`.
 \subsubsection{2. List existing branches}
-\label{sec:org58200e3}
+\label{sec:org7465ec0}
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
 git branch          # local branches, * marks the current one
 git branch -a       # includes remote-tracking branches
@@ -689,7 +689,7 @@ git branch -a       # includes remote-tracking branches
    remotes/origin/main
 \end{minted}
 \subsubsection{3. Delete a branch}
-\label{sec:org922a5a3}
+\label{sec:org89109bb}
 \begin{itemize}
 \item \textbf{\textbf{Delete a local branch}} (only when it is no longer needed):
 \end{itemize}
@@ -706,7 +706,7 @@ git branch -d feature-summary
 git push origin --delete feature-summary
 \end{minted}
 \subsubsection{4. Merge a branch into `main`}
-\label{sec:orgdf9d899}
+\label{sec:org25335d2}
 \begin{enumerate}
 \item First, ensure `main` is up-to-date:
 \begin{minted}[fontsize=\small,frame=lines,linenos]{sh}
@@ -753,7 +753,7 @@ git push origin main
 \end{minted}
 \end{enumerate}
 \subsubsection{5. Quick cheat-sheet}
-\label{sec:org242cfdf}
+\label{sec:orgfdffb47}
 \begin{center}
 \begin{tabular}{ll}
 Action & Command(s)\\
@@ -771,7 +771,7 @@ Rebase current branch onto another & `git rebase <base-branch>` (advanced, optio
 
 \end{center}
 \subsection{Collaborative work}
-\label{sec:org090e92d}
+\label{sec:org5a77396}
 When working in  team, it is best to follow this procedure:
 \begin{enumerate}
 \item pull the latest version from the shared GitHub account
@@ -782,7 +782,7 @@ When working in  team, it is best to follow this procedure:
 \item If create entirely new features, it might be best to create a branch
 \end{enumerate}
 \subsection{When and how to use pull requests}
-\label{sec:org5ed4e7d}
+\label{sec:org74d6ca9}
 A \textbf{pull request} (PR) is GitHub’s way of asking “Can we merge these changes from one branch into another?” It provides a lightweight review process, runs automated checks, and records the discussion around a set of changes. Even for non-technical writers, PRs are useful because they let you:
 
 \begin{itemize}
@@ -792,7 +792,7 @@ A \textbf{pull request} (PR) is GitHub’s way of asking “Can we merge these c
 \item \textbf{\textbf{Collaborate}} with teammates without sharing your local machine.
 \end{itemize}
 \subsubsection{When should you open a PR?**}
-\label{sec:org2aec936}
+\label{sec:org98a19e0}
 \begin{center}
 \begin{tabular}{ll}
 Situation & Open a PR?\\
@@ -807,7 +807,7 @@ Quick local edits that never need review & commit directly on `main`\\
 
 \end{center}
 \subsubsection{Typical PR workflow (step-by-step)**}
-\label{sec:orgeac237c}
+\label{sec:org46f354a}
 \begin{enumerate}
 \item \textbf{\textbf{Create a branch}} for the work you are about to do.  
 \begin{verbatim}
@@ -853,7 +853,7 @@ git pull origin main
 \end{verbatim}
 \end{enumerate}
 \subsubsection{Using the GitHub CLI (optional, command-line lovers)**}
-\label{sec:org9a61587}
+\label{sec:org8f6041b}
 If you prefer staying inside a terminal, the `gh` tool can create PRs without
 opening a browser.
 
@@ -876,7 +876,7 @@ gh pr list
 gh pr merge <PR-number-or-URL> --merge
 \end{minted}
 \subsubsection{Best-practice checklist for a clean PR**}
-\label{sec:orga2ef3c6}
+\label{sec:org147e418}
 \begin{itemize}
 \item Keep the PR \textbf{\textbf{small}} (one logical change per PR).
 \item Write a \textbf{\textbf{descriptive title}} and a brief \textbf{\textbf{explanation}} of why the change
@@ -891,7 +891,7 @@ git rebase origin/main   # or `git merge origin/main`
 \item After merging, \textbf{\textbf{delete}} the feature branch to keep the repo tidy.
 \end{itemize}
 \subsubsection{TL;DR**}
-\label{sec:org5fcae7c}
+\label{sec:org4e7360f}
 \begin{itemize}
 \item Create a branch -> edit -> commit -> push -> open PR on GitHub -> review ->
 merge -> delete branch -> pull `main`.
